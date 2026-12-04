@@ -885,7 +885,7 @@ function enableTrackDrag(track, gesture) {
   track.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
-    if ((!gesture && event.pointerType !== 'mouse') || track.scrollWidth <= track.clientWidth) return;
+    if (event.pointerType !== 'mouse' || track.scrollWidth <= track.clientWidth) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false };
   });
   window.addEventListener('pointermove', event => {

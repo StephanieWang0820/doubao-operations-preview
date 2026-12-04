@@ -455,7 +455,6 @@ body:has(dialog[open]) { overflow: hidden; }
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  touch-action: pan-y pinch-zoom;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 12px;
 }
