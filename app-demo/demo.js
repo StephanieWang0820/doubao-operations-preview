@@ -59,7 +59,6 @@ let selectedPoint = null;
 let activeMetric = null;
 const sheet = $('#sheet');
 const scrollContent = $('main');
-const channelHeader = $('.channel-header');
 const previewButtons = document.querySelectorAll('[data-preview-plan]');
 const previewModules = [...document.querySelectorAll('[data-preview-module]')];
 const trend = $('.trend');
@@ -657,8 +656,8 @@ document.addEventListener('click', event => {
 
 function updateHeaderBackground() {
   const offset = Math.max(0, scrollContent.scrollTop);
-  scrollContent.parentElement.style.setProperty('--page-scroll', `${offset}px`);
-  channelHeader.style.setProperty('--header-white', Math.min(1, offset / 44));
+  document.documentElement.style.setProperty('--page-scroll', `${offset}px`);
+  document.documentElement.style.setProperty('--header-white', Math.min(1, offset / 44));
 }
 
 function applyPreviewPlan(group, button) {

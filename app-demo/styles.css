@@ -14,7 +14,8 @@
   --phone-height: 812px;
   --page-header-height: 88px;
   --intro-height: 318px;
-  --page-gradient: linear-gradient(180deg, #dae9ff 0, #f5f9ff 163px, #f8f9fa 244px, var(--page) 487px);
+  --header-blue: #dae9ff;
+  --page-gradient: linear-gradient(180deg, var(--header-blue) 0, #f5f9ff 163px, #f8f9fa 244px, var(--page) 487px);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #e6e9ef; color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
@@ -51,6 +52,11 @@ img { display: block; }
   line-height: 16px;
   white-space: nowrap;
 }
+html:has(body.is-immersive),
+body.is-immersive {
+  overflow: hidden;
+  background: color-mix(in srgb, white calc(var(--header-white, 0) * 100%), var(--header-blue));
+}
 body.is-immersive {
   --preview-toolbar-height: 0px;
   --phone-height: 100dvh;
@@ -73,7 +79,17 @@ body.is-immersive {
   box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
 }
 .is-immersive .phone { width: 100%; }
-.is-immersive .channel-header { padding-top: env(safe-area-inset-top); }
+.is-immersive .channel-header {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--page-header-height);
+  padding-top: env(safe-area-inset-top);
+  background:
+    linear-gradient(rgb(255 255 255 / var(--header-white, 0)), rgb(255 255 255 / var(--header-white, 0))),
+    var(--page-gradient) center calc(0px - var(--page-scroll, 0px)) / 100% 487px no-repeat,
+    var(--page);
+}
+.is-immersive main { margin-block-start: var(--page-header-height); }
 .is-immersive dialog { width: 100%; }
 .phone {
   --intro-curve: url("figma-assets/imgVector392346483.svg");
