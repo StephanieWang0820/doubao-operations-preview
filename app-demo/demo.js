@@ -131,7 +131,8 @@ function renderRanking() {
       return `<button class="product" data-product="${i}">${rank}<span class="product-photo">${image(photo)}</span><span class="ranking-row-name">${name}</span><span class="ranking-row-sales">${metric}<strong>${value}</strong></span></button>`;
     }
     const picture = `<span class="product-photo">${image(photo)}${variant === 'two' ? '' : rank}</span>`;
-    const copy = `<span class="ranking-card-copy"><span>${metric}</span><strong>${value}</strong></span>`;
+    const cardMetric = variant === 'two' ? '7日成交金额' : metric;
+    const copy = `<span class="ranking-card-copy"><span>${cardMetric}</span><strong>${value}</strong></span>`;
     return `<button class="product" data-product="${i}">${picture}${copy}${variant === 'two' ? rank : ''}</button>`;
   }).join('');
 }
@@ -159,7 +160,7 @@ function renderSearch() {
       </div>
       <div class="potential-action">
         <div class="potential-thumbs" aria-hidden="true">${image(photo)}</div>
-        <button data-publish="${i}" aria-label="${name}发相似品">发相似品</button>
+        <button data-publish="${i}" aria-label="发布商品：${name}">发布商品</button>
       </div>
     </article>`;
     if (variant === 'two') {
@@ -633,9 +634,9 @@ document.addEventListener('click', event => {
   if (search !== undefined) {
     const potential = isPotentialSearch();
     const { name, volume, sales } = searches[search];
-    show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${potential ? '发相似品' : '去发品'}</button>`);
+    show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${potential ? '发布商品' : '去发品'}</button>`);
   }
-  if (publish !== undefined) show(isPotentialSearch() ? '发相似品' : '去发品', `<p>已选择热搜商品「${searches[publish].name}」。</p><p>此处为商品发布演示入口。</p>`);
+  if (publish !== undefined) show(isPotentialSearch() ? '发布商品' : '去发品', `<p>已选择热搜商品「${searches[publish].name}」。</p><p>此处为商品发布演示入口。</p>`);
   if (metric !== undefined && button.closest('#metrics')) {
     trend.open = true;
     selectMetric(Number(metric));
@@ -655,8 +656,9 @@ document.addEventListener('click', event => {
 });
 
 function updateHeaderBackground() {
-  const opacity = Math.max(0, Math.min(1, scrollContent.scrollTop / 44));
-  channelHeader.style.setProperty('--header-white', opacity);
+  const offset = Math.max(0, scrollContent.scrollTop);
+  scrollContent.parentElement.style.setProperty('--page-scroll', `${offset}px`);
+  channelHeader.style.setProperty('--header-white', Math.min(1, offset / 44));
 }
 
 function applyPreviewPlan(group, button) {

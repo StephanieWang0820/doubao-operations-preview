@@ -42,6 +42,7 @@ img { display: block; }
 .preview-switch button { padding: 2px 5px; border-radius: 5px; color: var(--muted); font-size: var(--preview-label-size); line-height: 15px; white-space: nowrap; }
 .preview-switch button[aria-pressed="true"] { background: var(--card); color: #000; }
 .phone {
+  --intro-curve: url("figma-assets/imgVector392346483.svg");
   --dock-tab-height: 58px;
   --dock-bottom-space: max(24px, env(safe-area-inset-bottom));
   position: relative;
@@ -52,10 +53,13 @@ img { display: block; }
   margin: 0 auto;
   overflow: clip;
   background:
-    url("figma-assets/imgVector392346483.svg") center calc(var(--page-header-height) + var(--intro-height) - 36px) / 100% 160px no-repeat,
-    var(--page-gradient) top / 100% 487px no-repeat,
+    var(--intro-curve) center calc(var(--page-header-height) + var(--intro-height) - 36px - var(--page-scroll, 0px)) / 100% 160px no-repeat,
+    var(--page-gradient) center calc(0px - var(--page-scroll, 0px)) / 100% 487px no-repeat,
     var(--page);
 }
+.phone:has(.intro[data-variant="two"]) { --intro-curve: none; }
+.intro[data-variant="two"] { display: none; }
+.intro[data-variant="two"] + .sections { padding-block-start: 8px; }
 [data-preview-module] { scroll-margin-top: 8px; }
 .channel-header {
   position: relative;
@@ -183,17 +187,6 @@ canvas { position: relative; display: block; width: 100%; height: 100%; }
 .campaign-enroll img { transform: rotate(90deg); }
 .campaign-rules { position: absolute; top: -1px; right: -1px; border-radius: 0 0 0 12px; background: #1111110a; color: #b8b8b8; padding: 2px 8px; font-size: 12px; line-height: 16px; }
 .campaign-coupon { position: absolute; right: -5px; bottom: -13px; z-index: -1; transform: rotate(15deg); pointer-events: none; }
-.intro[data-variant="two"] {
-  height: 224px;
-  margin: 8px 8px 12px;
-  padding: 14px 12px;
-  text-align: left;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #e9f1ff url("../assets/hero-visual.png") center bottom / 100% auto no-repeat;
-}
-.intro[data-variant="two"] h1 { line-height: 30px; }
-
 #performance[data-variant="two"] h2 { font-weight: 600; }
 #performance[data-variant="two"] .metric, .featured-metric { background: rgb(248 249 250 / 80%); }
 #performance[data-variant="two"] [data-metric][aria-pressed="true"] { background: #f7faff; box-shadow: inset 0 0 0 1px #3377ff; }
@@ -378,7 +371,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .insight-heading, .insight-intro { display: flex; align-items: center; }
 .insight-heading { flex-wrap: wrap; column-gap: 8px; }
 .insight-category { display: inline-flex; align-items: center; gap: 4px; padding: 0; color: #565960; line-height: 20px; }
-.insight-intro { gap: 12px; padding-inline-start: 4px; }
+.insight-intro { height: 72px; align-items: end; gap: 12px; padding-inline-start: 4px; }
 .insight-illustration {
   position: relative;
   isolation: isolate;
@@ -391,7 +384,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .insight-illustration img { position: absolute; object-fit: contain; }
 .insight-illustration img:first-child { width: calc(100% - 4px); height: auto; top: 0; left: 2px; }
 .insight-illustration img:last-child { width: 100%; height: auto; left: 0; bottom: 0; z-index: -1; }
-.insight-intro-copy { display: grid; min-width: 0; gap: 6px; padding-top: 4px; filter: drop-shadow(0 0 20px rgb(111 181 255 / 40%)); }
+.insight-intro-copy { display: grid; min-width: 0; min-height: 80px; align-content: center; gap: 6px; padding-top: 4px; filter: drop-shadow(0 0 20px rgb(111 181 255 / 40%)); }
 .insight-intro-copy p { color: #7a7a7a; font-size: 14px; line-height: 20px; }
 .insight-intro-copy h3 { color: #111; font: 14px/20px DouyinTitle, sans-serif; }
 
@@ -479,8 +472,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .insight-accordion-panel { display: none; min-width: 0; }
 .purchase-insights[data-variant="three"] .insight-accordion-panel { display: block; }
 .purchase-insights[data-variant="three"] .insight-track { display: none; }
-.purchase-insights[data-variant="three"] .insight-intro { height: 72px; align-items: end; }
-.purchase-insights[data-variant="three"] .insight-intro-copy { min-height: 80px; align-content: center; }
 .insight-accordion-panel .carousel-motion { margin-top: 0; }
 .insight-accordion { display: grid; gap: 8px; }
 .insight-accordion-card { min-width: 0; padding: 12px; border-radius: 12px; background: linear-gradient(151.803deg, #f8f9facc, #f8f9fa66); }

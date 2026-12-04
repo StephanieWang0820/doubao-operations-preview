@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=fixed-canvas-background">
-  <script src="demo.js?v=ranking-seven-day-label" defer></script>
+  <link rel="stylesheet" href="styles.css?v=returning-merchant-header">
+  <script src="demo.js?v=scrolling-canvas-background" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
+  <div class="preview-group" role="group" aria-label="头部" data-preview-scope="intro">
+    <span class="preview-label" aria-hidden="true">头部</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">新商</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">老商</button>
+    </div>
+  </div>
   <div class="preview-group" role="group" aria-label="数据" data-preview-scope="performance">
     <span class="preview-label" aria-hidden="true">数据</span>
     <div class="preview-switch">
@@ -20,9 +27,8 @@
   <div class="preview-group" role="group" aria-label="榜单" data-preview-scope="ranking">
     <span class="preview-label" aria-hidden="true">榜单</span>
     <div class="preview-switch">
-      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
-      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="false">方案3</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案2</button>
     </div>
   </div>
   <div class="preview-group" role="group" aria-label="商机" data-preview-scope="search">
@@ -93,7 +99,7 @@
           </div>
         </details>
       </section>
-      <section class="card" data-preview-module="ranking" aria-labelledby="ranking-title">
+      <section class="card" data-preview-module="ranking" data-variant="two" aria-labelledby="ranking-title">
         <div class="heading"><h2 id="ranking-title">本店豆包热卖</h2><button class="more" data-details="ranking">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
         <div id="products" class="products"></div>
       </section>
