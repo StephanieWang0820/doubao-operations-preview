@@ -44,6 +44,7 @@ img { display: block; }
 .phone {
   --intro-curve: url("figma-assets/imgVector392346483.svg");
   --dock-tab-height: 58px;
+  --dock-top-padding: 8px;
   --dock-bottom-space: max(24px, env(safe-area-inset-bottom));
   position: relative;
   display: flex;
@@ -79,7 +80,7 @@ img { display: block; }
 main {
   flex: 1;
   min-height: 0;
-  padding-bottom: calc(var(--dock-tab-height) + var(--dock-bottom-space) + 8px);
+  padding-bottom: calc(var(--dock-tab-height) + var(--dock-top-padding) + var(--dock-bottom-space) + 8px);
   overflow: auto;
   overscroll-behavior-y: none;
   scrollbar-width: none;
@@ -309,7 +310,7 @@ canvas { position: relative; display: block; width: 100%; height: 100%; }
 .hot-detail-sales strong { color: #111; font: 14px/18px DouyinNumber, sans-serif; white-space: nowrap; }
 .hot-detail-sales strong small { font: 500 12px/16px -apple-system, "PingFang SC", sans-serif; }
 .hot-detail-bottom button { padding: 0; color: #0055ff; font-size: 12px; line-height: 18px; white-space: nowrap; }
-.dock { position: absolute; inset: auto 0 0; z-index: 2; display: flex; align-items: flex-start; gap: 8px; padding: 8px 0 var(--dock-bottom-space) 12px; background: linear-gradient(180deg, #fff0 8.333%, #fff 44.471%); backdrop-filter: blur(2px); box-shadow: 0 -8px 12px rgb(0 0 0 / 2%); }
+.dock { position: absolute; inset: auto 0 0; z-index: 2; display: flex; align-items: flex-start; gap: 8px; padding: var(--dock-top-padding) 0 var(--dock-bottom-space) 12px; background: linear-gradient(180deg, #fff0 8.333%, #fff 44.471%); backdrop-filter: blur(2px); box-shadow: 0 -8px 12px rgb(0 0 0 / 2%); }
 .dock-main, .dock-ai { position: relative; z-index: 1; display: flex; align-items: center; height: var(--dock-tab-height); border-radius: 100px; background: #ffffffdb; backdrop-filter: blur(9px); box-shadow: 0 7px 32px #3e3e6617; }
 .dock-main {
   flex: 1;
