@@ -85,11 +85,11 @@ function pager(total, current, type) {
   ).join('');
 }
 
-function renderMetrics() {
-  const start = firstMetricOnPage(metricPage);
-  const end = firstMetricOnPage(metricPage + 1);
+function renderMetrics(page = metricPage, target = $('#metrics')) {
+  const start = firstMetricOnPage(page);
+  const end = firstMetricOnPage(page + 1);
   const featured = isFeaturedLayout();
-  const showFeatured = featured && metricPage === 0;
+  const showFeatured = featured && page === 0;
   const cardStart = start + Number(showFeatured);
   const featuredMarkup = showFeatured ? `
     <button type="button" class="featured-metric" data-metric="0" aria-pressed="${activeMetric === 0}">
@@ -101,12 +101,13 @@ function renderMetrics() {
         <span>同行均值 <b class="featured-peer">¥6,345.23</b></span>
       </span>
     </button>` : '';
-  $('#metrics').innerHTML = featuredMarkup + metrics.slice(cardStart, end).map(([name, , , , down], i) => {
+  target.innerHTML = featuredMarkup + metrics.slice(cardStart, end).map(([name, , , , down], i) => {
     const index = cardStart + i;
     const declines = down && !(featured && index === 2);
     return `<button class="metric" data-metric="${index}" aria-pressed="${index === activeMetric}"><span>${name}</span><strong>${metricText(index)}</strong><small class="${declines ? 'down' : ''}">${image(declines ? 'imgProperty1.svg' : 'imgProperty2.svg')}9.99%</small></button>`;
   }).join('');
-  $('#metric-pages').innerHTML = pager(pageForMetric(metrics.length - 1) + 1, metricPage, 'metric');
+  if (target.id !== 'metrics') return;
+  $('#metric-pages').innerHTML = pager(pageForMetric(metrics.length - 1) + 1, page, 'metric');
 }
 
 function rankingItems() {
@@ -139,14 +140,14 @@ function renderRanking() {
 const searchVariant = () => $('[data-preview-module="search"]').dataset.variant ?? 'one';
 const searchPublishLabel = () => searchVariant() === 'three' ? '去发品' : '发布商品';
 
-function renderSearch() {
+function renderSearch(page = searchPage, target = $('#hot-search')) {
   const matching = searches.map((item, index) => ({ ...item, index }))
     .filter(item => searchCategory === '全部类目' || item.category === searchCategory);
-  const start = searchPage * searchesPerPage;
+  const start = page * searchesPerPage;
   const variant = searchVariant();
   const potential = variant === 'one';
-  $('#search-title').textContent = potential ? '发布豆包潜力品' : '发豆包热搜商品';
-  $('#hot-search').innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
+  if (target.id === 'hot-search') $('#search-title').textContent = potential ? '发布豆包潜力品' : '发豆包热搜商品';
+  target.innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
     const changeBadge = `<span class="potential-change">${image('potential-rise.svg')}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
     if (potential || variant === 'two') return `<article class="potential-card">
@@ -164,7 +165,8 @@ function renderSearch() {
     </article>`;
     return `<article class="hot-card"><button class="hot-title" data-search="${i}">${image('search-topic-icon.svg')}<span>${name}</span></button><div class="hot-main"><span class="hot-thumb">${image('imgImage.png')}${image(photo)}</span><div class="hot-copy"><span>商品成交金额</span><b>${sales}</b>${i >= searchesPerPage ? changeBadge : ''}</div></div><div class="hot-bottom"><span>${searchLabel}</span><button data-publish="${i}" aria-label="${name}去发品">去发品</button></div></article>`;
   }).join('');
-  $('#search-pages').innerHTML = pager(Math.ceil(matching.length / searchesPerPage), searchPage, 'search');
+  if (target.id !== 'hot-search') return;
+  $('#search-pages').innerHTML = pager(Math.ceil(matching.length / searchesPerPage), page, 'search');
 }
 
 function selectMetric(index) {
@@ -385,9 +387,9 @@ const insightFilterTopics = ['开门方式', '品牌', '能效等级', '尺寸',
 let insightPage = 0;
 let openInsightTopic = insightAccordionPages[0][0];
 
-function renderInsightAccordion() {
-  const topics = insightAccordionPages[insightPage];
-  $('#insight-accordion').innerHTML = topics.map((topic, i) => {
+function renderInsightAccordion(page = insightPage, target = $('#insight-accordion')) {
+  const topics = insightAccordionPages[page];
+  target.innerHTML = topics.map((topic, i) => {
     const { type, quotes } = insightFactors[topic] ?? extraAccordionFactors[topic];
     return `
     <details name="purchase-insights-factors" class="insight-accordion-card"${topic === openInsightTopic ? ' open' : ''}>
@@ -403,7 +405,8 @@ function renderInsightAccordion() {
       </div>
     </details>`;
   }).join('');
-  $('#insight-pages').innerHTML = pager(insightAccordionPages.length, insightPage, 'insight');
+  if (target.id !== 'insight-accordion') return;
+  $('#insight-pages').innerHTML = pager(insightAccordionPages.length, page, 'insight');
 }
 
 function centerInsightTopic(animate = false) {
@@ -456,7 +459,7 @@ let insightWheelDistance = 0;
 let insightWheelTime = -Infinity;
 let insightWheelSettled = false;
 insightTrack.addEventListener('wheel', event => {
-  if (insightDrag?.active || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.25) return;
+  if (insightDrag || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.25) return;
   event.preventDefault();
   if (event.timeStamp - insightWheelTime > 140) {
     insightWheelDistance = 0;
@@ -523,47 +526,28 @@ function scrollInsightTo(next) {
 }
 
 let insightDrag;
-insightTrack.addEventListener('touchstart', event => {
-  if (event.touches.length !== 1) return;
-  const { clientX, clientY } = event.touches[0];
-  insightDrag = { clientX, clientY, active: false };
-}, { passive: true });
-
-insightTrack.addEventListener('touchmove', event => {
-  if (!insightDrag || event.touches.length !== 1) return;
-  const touch = event.touches[0];
-  const distance = insightDrag.clientX - touch.clientX;
-  const vertical = insightDrag.clientY - touch.clientY;
-  if (!insightDrag.active) {
-    if (Math.abs(distance) < Math.max(6, Math.abs(vertical) * 1.25)) return;
+enableTrackDrag(insightTrack, {
+  start() {
     cancelAnimationFrame(insightSettleFrame);
     const start = insightTrack.scrollLeft;
-    const { offsets, current } = insightSnapPoints(insightSnapTarget ?? start);
+    insightDrag = insightSnapPoints(insightSnapTarget ?? start);
     insightSnapTarget = undefined;
-    Object.assign(insightDrag, { active: true, start, offsets, current });
     insightTrack.classList.add('is-settling');
+  },
+  move(position) {
+    const { offsets, current } = insightDrag;
+    const previous = offsets[current - 1] ?? offsets[current];
+    const next = offsets[current + 1] ?? offsets[current];
+    insightTrack.scrollLeft = Math.max(previous, Math.min(next, position));
+  },
+  end(distance) {
+    const { offsets, current } = insightDrag;
+    insightDrag = undefined;
+    const adjacent = offsets[current + Math.sign(distance)];
+    const threshold = Math.min(56, Math.abs(adjacent - offsets[current]) / 3);
+    scrollInsightTo(adjacent !== undefined && Math.abs(distance) >= threshold ? adjacent : offsets[current]);
   }
-  const { start, offsets, current } = insightDrag;
-  const previous = offsets[current - 1] ?? offsets[current];
-  const next = offsets[current + 1] ?? offsets[current];
-  insightTrack.scrollLeft = Math.max(previous, Math.min(next, start + distance));
-}, { passive: true });
-
-function finishInsightDrag(event) {
-  const drag = insightDrag;
-  insightDrag = null;
-  if (!drag?.active) return;
-  const { offsets, current, clientX } = drag;
-  const distance = event.type === 'touchend' && event.touches.length === 0
-    ? clientX - event.changedTouches[0].clientX : 0;
-  const adjacent = offsets[current + Math.sign(distance)];
-  const threshold = Math.min(56, Math.abs(adjacent - offsets[current]) / 3);
-  const target = adjacent !== undefined && Math.abs(distance) >= threshold ? adjacent : offsets[current];
-  if (event.cancelable) event.preventDefault();
-  scrollInsightTo(target);
-}
-insightTrack.addEventListener('touchend', finishInsightDrag, { passive: false });
-insightTrack.addEventListener('touchcancel', finishInsightDrag);
+});
 
 function show(title, content) {
   $('#sheet-title').textContent = title;
@@ -575,7 +559,12 @@ function show(title, content) {
 
 const carouselTransitions = new WeakMap();
 
-function animatePageChange(track, direction, render) {
+function carouselPageStride(track) {
+  const gap = parseFloat(getComputedStyle(track).getPropertyValue('--carousel-page-gap'));
+  return track.clientWidth + gap;
+}
+
+function animatePageChange(track, direction, render, dragOffset = 0) {
   carouselTransitions.get(track)?.();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !track.animate) {
     render();
@@ -583,6 +572,7 @@ function animatePageChange(track, direction, render) {
   }
 
   const viewport = track.parentElement;
+  const stride = carouselPageStride(track);
   const startHeight = track.offsetHeight;
   const outgoing = track.cloneNode(true);
   outgoing.removeAttribute('id');
@@ -594,9 +584,9 @@ function animatePageChange(track, direction, render) {
   render();
 
   const timing = { duration: 300, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' };
-  const translate = offset => ({ transform: `translateX(${offset}%)` });
-  const incoming = track.animate([translate(direction * 100), translate(0)], timing);
-  const leaving = outgoing.animate([translate(0), translate(-direction * 100)], timing);
+  const translate = offset => ({ transform: `translateX(${offset}px)` });
+  const incoming = track.animate([translate(direction * stride + dragOffset), translate(0)], timing);
+  const leaving = outgoing.animate([translate(dragOffset), translate(-direction * stride)], timing);
   const resize = viewport.animate([{ height: `${startHeight}px` }, { height: `${track.offsetHeight}px` }], timing);
   const clean = () => {
     incoming.cancel();
@@ -609,7 +599,7 @@ function animatePageChange(track, direction, render) {
   incoming.onfinish = clean;
 }
 
-function changeCarouselPage(group, next) {
+function changeCarouselPage(group, next, dragOffset) {
   const current = group === 'metric' ? metricPage : group === 'insight' ? insightPage : searchPage;
   if (next === current) return false;
   const track = group === 'metric' ? $('#metrics') : group === 'insight' ? $('#insight-accordion') : $('#hot-search');
@@ -632,17 +622,23 @@ function changeCarouselPage(group, next) {
       searchPage = next;
       renderSearch();
     }
-  });
+  }, dragOffset);
   return true;
 }
 
 for (const [group, track] of [['metric', '#metrics'], ['search', '#hot-search'], ['insight', '#insight-accordion']]) {
-  const viewport = $(track).parentElement;
+  const content = $(track);
+  const viewport = content.parentElement;
+  const renderPreview = { metric: renderMetrics, search: renderSearch, insight: renderInsightAccordion }[group];
   const pages = $('#' + group + '-pages');
-  function turnPage(forward) {
+  function adjacentPage(forward) {
     const active = pages.querySelector('[aria-pressed="true"]');
     const next = forward ? active?.nextElementSibling : active?.previousElementSibling;
-    if (next) changeCarouselPage(group, Number(next.dataset.page));
+    return next ? Number(next.dataset.page) : null;
+  }
+  function turnPage(forward) {
+    const next = adjacentPage(forward);
+    if (next !== null) changeCarouselPage(group, next);
   }
 
   let wheelDistance = 0;
@@ -679,22 +675,68 @@ for (const [group, track] of [['metric', '#metrics'], ['search', '#hot-search'],
   pages.addEventListener('wheel', handleCarouselWheel, { passive: false });
 
   let start;
+  let preview;
   let suppressClick = false;
   viewport.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
-    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    start = { x: event.clientX, y: event.clientY, id: event.pointerId, offset: 0 };
     suppressClick = false;
   });
-  viewport.addEventListener('pointercancel', () => { start = null; });
-  window.addEventListener('pointerup', event => {
+  window.addEventListener('pointermove', event => {
     if (start?.id !== event.pointerId) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    start = null;
-    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
-    suppressClick = true;
-    turnPage(dx < 0);
+    if (!start.active) {
+      if (Math.abs(dx) < Math.max(6, Math.abs(dy) * 1.25)) return;
+      carouselTransitions.get(content)?.();
+      content.getAnimations().forEach(animation => animation.cancel());
+      start.active = true;
+      start.width = Math.max(1, content.clientWidth);
+      start.stride = carouselPageStride(content);
+      suppressClick = true;
+    }
+
+    const direction = Math.sign(dx);
+    const next = adjacentPage(dx < 0);
+    if (start.next !== next) {
+      preview?.remove();
+      preview = null;
+      start.next = next;
+      if (next !== null) {
+        preview = content.cloneNode(false);
+        preview.removeAttribute('id');
+        preview.inert = true;
+        preview.setAttribute('aria-hidden', 'true');
+        preview.classList.add('carousel-outgoing');
+        renderPreview(next, preview);
+        preview.querySelectorAll('details[name]').forEach(card => card.removeAttribute('name'));
+        viewport.append(preview);
+      }
+    }
+    const distance = Math.min(start.stride, Math.abs(dx));
+    start.offset = direction * (preview ? distance : Math.min(24, distance * 0.25));
+    content.style.transform = `translateX(${start.offset}px)`;
+    if (preview) preview.style.transform = `translateX(${start.offset - direction * start.stride}px)`;
   });
+
+  function finishDrag(event) {
+    if (start?.id !== event.pointerId) return;
+    const drag = start;
+    start = null;
+    if (!drag.active) return;
+    preview?.remove();
+    preview = null;
+    content.style.transform = '';
+    if (event.type === 'pointerup' && drag.next !== null && Math.abs(drag.offset) >= Math.min(56, drag.width / 4)) {
+      changeCarouselPage(group, drag.next, drag.offset);
+    } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      content.animate([{ transform: `translateX(${drag.offset}px)` }, { transform: 'none' }], {
+        duration: 220, easing: 'ease-out'
+      });
+    }
+  }
+  window.addEventListener('pointerup', finishDrag);
+  window.addEventListener('pointercancel', finishDrag);
   viewport.addEventListener('click', event => {
     if (!suppressClick || event.detail === 0) return;
     suppressClick = false;
@@ -837,40 +879,51 @@ canvas.addEventListener('keydown', event => {
   drawTrend();
 });
 new ResizeObserver(drawTrend).observe(canvas);
-const rankingTrack = $('#products');
-let rankingDrag;
-let rankingDragged = false;
-rankingTrack.addEventListener('pointerdown', event => {
-  rankingDragged = false;
-  if (event.pointerType !== 'mouse' || event.button !== 0 ||
-      rankingTrack.scrollWidth <= rankingTrack.clientWidth) return;
-  rankingDrag = { id: event.pointerId, x: event.clientX, left: rankingTrack.scrollLeft };
-});
-rankingTrack.addEventListener('pointermove', event => {
-  if (rankingDrag?.id !== event.pointerId) return;
-  const distance = event.clientX - rankingDrag.x;
-  if (!rankingDragged && Math.abs(distance) < 6) return;
-  if (!rankingDragged) {
-    rankingDragged = true;
-    rankingTrack.classList.add('is-dragging');
-    rankingTrack.setPointerCapture(event.pointerId);
-  }
-  rankingTrack.scrollLeft = rankingDrag.left - distance;
-});
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-  window.addEventListener(type, event => {
-    if (rankingDrag?.id !== event.pointerId) return;
-    rankingDrag = undefined;
-    rankingTrack.classList.remove('is-dragging');
+function enableTrackDrag(track, gesture) {
+  let drag;
+  let suppressClick = false;
+  track.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    if ((!gesture && event.pointerType !== 'mouse') || track.scrollWidth <= track.clientWidth) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false };
   });
+  window.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const distance = drag.x - event.clientX;
+    if (!drag.active) {
+      if (Math.abs(distance) < Math.max(6, Math.abs(event.clientY - drag.y) * 1.25)) return;
+      drag.active = true;
+      drag.left = track.scrollLeft;
+      suppressClick = true;
+      track.classList.add('is-dragging');
+      track.setPointerCapture(event.pointerId);
+      gesture?.start();
+    }
+    if (gesture) gesture.move(drag.left + distance);
+    else track.scrollLeft = drag.left + distance;
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    window.addEventListener(type, event => {
+      if (drag?.id !== event.pointerId) return;
+      const finished = drag;
+      drag = undefined;
+      if (!finished.active) return;
+      track.classList.remove('is-dragging');
+      gesture?.end(type === 'pointerup' ? finished.x - event.clientX : 0);
+    });
+  }
+  track.addEventListener('dragstart', event => event.preventDefault());
+  track.addEventListener('click', event => {
+    if (!suppressClick || event.detail === 0) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 }
-rankingTrack.addEventListener('dragstart', event => event.preventDefault());
-rankingTrack.addEventListener('click', event => {
-  if (!rankingDragged || event.detail === 0) return;
-  rankingDragged = false;
-  event.preventDefault();
-  event.stopPropagation();
-}, true);
+
+enableTrackDrag($('#products'));
+enableTrackDrag($('.operation-tips-track'));
 
 renderMetrics();
 renderRanking();
