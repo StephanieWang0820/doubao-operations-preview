@@ -424,7 +424,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .purchase-insights { display: grid; gap: 12px; overflow: hidden; }
 .insight-heading, .insight-intro { display: flex; align-items: center; }
 .insight-heading { flex-wrap: wrap; column-gap: 8px; }
-.insight-category { display: inline-flex; align-items: center; gap: 4px; padding: 0; color: #565960; line-height: 20px; }
+.insight-category { display: inline-flex; align-items: center; gap: 4px; padding: 0; color: #111111; line-height: 20px; }
 .insight-intro { height: 72px; align-items: end; gap: 12px; padding-inline-start: 4px; }
 .insight-illustration {
   position: relative;
