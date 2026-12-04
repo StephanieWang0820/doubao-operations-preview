@@ -137,7 +137,7 @@ function renderRanking() {
 }
 
 const searchVariant = () => $('[data-preview-module="search"]').dataset.variant ?? 'one';
-const isPotentialSearch = () => searchVariant() === 'one';
+const searchPublishLabel = () => searchVariant() === 'three' ? '去发品' : '发布商品';
 
 function renderSearch() {
   const matching = searches.map((item, index) => ({ ...item, index }))
@@ -149,9 +149,9 @@ function renderSearch() {
   $('#hot-search').innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
     const changeBadge = `<span class="potential-change">${image('potential-rise.svg')}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
-    if (potential) return `<article class="potential-card">
+    if (potential || variant === 'two') return `<article class="potential-card">
       <div class="potential-copy">
-        <button class="hot-title" data-search="${i}">${image('imgFrame2147240894.svg')}<span>${name}</span></button>
+        <button class="hot-title" data-search="${i}">${image('search-topic-icon.svg')}<span>${name}</span></button>
         <dl>
           <div><dt>搜索次数</dt><dd>${volume}</dd></div>
           <div><dt>成交金额</dt><dd>${sales} ${changeBadge}</dd></div>
@@ -162,23 +162,7 @@ function renderSearch() {
         <button data-publish="${i}" aria-label="发布商品：${name}">发布商品</button>
       </div>
     </article>`;
-    if (variant === 'two') {
-      const thumbnail = image(i < 2 ? searches[0].photo : photo);
-      return `<article class="hot-detail-card">
-        <div class="hot-detail-top">
-          <div class="hot-detail-copy">
-            <button class="hot-title" data-search="${i}">${image('imgFrame2147240894.svg')}<span>${name}</span></button>
-            <span>${searchLabel}</span>
-          </div>
-          <span class="hot-detail-thumb" aria-hidden="true">${thumbnail}${thumbnail}</span>
-        </div>
-        <div class="hot-detail-bottom">
-          <div class="hot-detail-sales"><span>成交金额</span><strong>${sales.replaceAll('万', '<small>万</small>')}</strong>${changeBadge}</div>
-          <button data-publish="${i}" aria-label="${name}去发品">去发品</button>
-        </div>
-      </article>`;
-    }
-    return `<article class="hot-card"><button class="hot-title" data-search="${i}">${image('imgFrame2147240894.svg')}<span>${name}</span></button><div class="hot-main"><span class="hot-thumb">${image('imgImage.png')}${image(photo)}</span><div class="hot-copy"><span>商品成交金额</span><b>${sales}</b>${i >= searchesPerPage ? changeBadge : ''}</div></div><div class="hot-bottom"><span>${searchLabel}</span><button data-publish="${i}" aria-label="${name}去发品">去发品</button></div></article>`;
+    return `<article class="hot-card"><button class="hot-title" data-search="${i}">${image('search-topic-icon.svg')}<span>${name}</span></button><div class="hot-main"><span class="hot-thumb">${image('imgImage.png')}${image(photo)}</span><div class="hot-copy"><span>商品成交金额</span><b>${sales}</b>${i >= searchesPerPage ? changeBadge : ''}</div></div><div class="hot-bottom"><span>${searchLabel}</span><button data-publish="${i}" aria-label="${name}去发品">去发品</button></div></article>`;
   }).join('');
   $('#search-pages').innerHTML = pager(Math.ceil(matching.length / searchesPerPage), searchPage, 'search');
 }
@@ -467,6 +451,120 @@ function renderPurchaseInsights() {
   }).join('');
 }
 
+const insightTrack = $('#insight-track');
+let insightWheelDistance = 0;
+let insightWheelTime = -Infinity;
+let insightWheelSettled = false;
+insightTrack.addEventListener('wheel', event => {
+  if (insightDrag?.active || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.25) return;
+  event.preventDefault();
+  if (event.timeStamp - insightWheelTime > 140) {
+    insightWheelDistance = 0;
+    insightWheelSettled = false;
+  }
+  insightWheelTime = event.timeStamp;
+  if (insightWheelSettled) return;
+
+  const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? insightTrack.clientWidth : 1;
+  insightWheelDistance += event.deltaX * scale;
+  if (Math.abs(insightWheelDistance) < 24) return;
+  insightWheelSettled = true;
+
+  settleInsightCard(Math.sign(insightWheelDistance));
+}, { passive: false });
+
+let insightSettleFrame;
+let insightSnapTarget;
+function insightSnapPoints(anchor) {
+  const start = insightTrack.scrollLeft;
+  const trackStart = insightTrack.getBoundingClientRect().left
+    + (parseFloat(getComputedStyle(insightTrack).scrollPaddingLeft) || 0);
+  const end = insightTrack.scrollWidth - insightTrack.clientWidth;
+  const offsets = [...new Set([...insightTrack.children].map(card =>
+    Math.max(0, Math.min(end, Math.round(start + card.getBoundingClientRect().left - trackStart)))
+  ))];
+
+  const current = offsets.reduce((closest, offset, index) =>
+    Math.abs(offset - anchor) < Math.abs(offsets[closest] - anchor) ? index : closest, 0);
+  return { offsets, current };
+}
+
+function settleInsightCard(direction) {
+  const { offsets, current } = insightSnapPoints(insightSnapTarget ?? insightTrack.scrollLeft);
+  const next = offsets[current + direction];
+  if (next !== undefined) scrollInsightTo(next);
+}
+
+function scrollInsightTo(next) {
+  const start = insightTrack.scrollLeft;
+
+  cancelAnimationFrame(insightSettleFrame);
+  if (start === next || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    insightSnapTarget = undefined;
+    insightTrack.classList.remove('is-settling');
+    insightTrack.scrollLeft = next;
+    return;
+  }
+
+  insightSnapTarget = next;
+  insightTrack.classList.add('is-settling');
+  const started = performance.now();
+  function settle(now) {
+    const progress = Math.min(1, (now - started) / 320);
+    insightTrack.scrollLeft = start + (next - start) * (1 - (1 - progress) ** 3);
+    if (progress < 1) {
+      insightSettleFrame = requestAnimationFrame(settle);
+    } else {
+      insightSnapTarget = undefined;
+      insightTrack.classList.remove('is-settling');
+    }
+  }
+  insightSettleFrame = requestAnimationFrame(settle);
+}
+
+let insightDrag;
+insightTrack.addEventListener('touchstart', event => {
+  if (event.touches.length !== 1) return;
+  const { clientX, clientY } = event.touches[0];
+  insightDrag = { clientX, clientY, active: false };
+}, { passive: true });
+
+insightTrack.addEventListener('touchmove', event => {
+  if (!insightDrag || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  const distance = insightDrag.clientX - touch.clientX;
+  const vertical = insightDrag.clientY - touch.clientY;
+  if (!insightDrag.active) {
+    if (Math.abs(distance) < Math.max(6, Math.abs(vertical) * 1.25)) return;
+    cancelAnimationFrame(insightSettleFrame);
+    const start = insightTrack.scrollLeft;
+    const { offsets, current } = insightSnapPoints(insightSnapTarget ?? start);
+    insightSnapTarget = undefined;
+    Object.assign(insightDrag, { active: true, start, offsets, current });
+    insightTrack.classList.add('is-settling');
+  }
+  const { start, offsets, current } = insightDrag;
+  const previous = offsets[current - 1] ?? offsets[current];
+  const next = offsets[current + 1] ?? offsets[current];
+  insightTrack.scrollLeft = Math.max(previous, Math.min(next, start + distance));
+}, { passive: true });
+
+function finishInsightDrag(event) {
+  const drag = insightDrag;
+  insightDrag = null;
+  if (!drag?.active) return;
+  const { offsets, current, clientX } = drag;
+  const distance = event.type === 'touchend' && event.touches.length === 0
+    ? clientX - event.changedTouches[0].clientX : 0;
+  const adjacent = offsets[current + Math.sign(distance)];
+  const threshold = Math.min(56, Math.abs(adjacent - offsets[current]) / 3);
+  const target = adjacent !== undefined && Math.abs(distance) >= threshold ? adjacent : offsets[current];
+  if (event.cancelable) event.preventDefault();
+  scrollInsightTo(target);
+}
+insightTrack.addEventListener('touchend', finishInsightDrag, { passive: false });
+insightTrack.addEventListener('touchcancel', finishInsightDrag);
+
 function show(title, content) {
   $('#sheet-title').textContent = title;
   $('#sheet-body').innerHTML = content;
@@ -615,6 +713,10 @@ document.addEventListener('click', event => {
   }
   if (details === 'metrics') show('经营数据', metrics.map(([name], i) => `<button class="sheet-row" data-metric="${i}"><span>${name}</span><strong>${metricText(i)}</strong></button>`).join(''));
   if (details === 'ranking') show($('#ranking-title').textContent, rankingItems().map(({ name, value }, i) => `<button class="sheet-row" data-product="${i}"><span>${i + 1}. ${name}</span><strong>${value}</strong></button>`).join(''));
+  if (details === 'operation-tips') {
+    const tips = [...document.querySelectorAll('.operation-tip h3')];
+    show('了解豆包经营技巧', tips.map(tip => `<p class="sheet-row">${tip.textContent}</p>`).join(''));
+  }
   if (details === 'categories') show('更多类目', searchCategories.map((name, i) => `<button class="sheet-row" data-category="${i}">${name}</button>`).join(''));
   if (button.hasAttribute('data-insight-filter')) renderInsightTopic(Number(button.dataset.insightFilter));
   if (details === 'insight-category') show('选择类目', '<button class="sheet-row" data-details="insight-select-fridge">电器/大家电/冰箱 <span>已选</span></button>');
@@ -631,11 +733,10 @@ document.addEventListener('click', event => {
     show('商品成交详情', `<p>${name}</p><p>${metric} <strong>${value}</strong></p>`);
   }
   if (search !== undefined) {
-    const potential = isPotentialSearch();
     const { name, volume, sales } = searches[search];
-    show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${potential ? '发布商品' : '去发品'}</button>`);
+    show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${searchPublishLabel()}</button>`);
   }
-  if (publish !== undefined) show(isPotentialSearch() ? '发布商品' : '去发品', `<p>已选择热搜商品「${searches[publish].name}」。</p><p>此处为商品发布演示入口。</p>`);
+  if (publish !== undefined) show(searchPublishLabel(), `<p>已选择热搜商品「${searches[publish].name}」。</p><p>此处为商品发布演示入口。</p>`);
   if (metric !== undefined && button.closest('#metrics')) {
     trend.open = true;
     selectMetric(Number(metric));

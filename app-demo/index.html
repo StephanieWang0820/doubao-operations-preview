@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=insight-category-color">
-  <script src="demo.js?v=immersive-header" defer></script>
+  <link rel="stylesheet" href="styles.css?v=insight-adjacent-snap">
+  <script src="demo.js?v=insight-follow-touch" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -37,8 +37,8 @@
   <div class="preview-group" role="group" aria-label="商机" data-preview-scope="search">
     <span class="preview-label" aria-hidden="true">商机</span>
     <div class="preview-switch">
-      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案2</button>
     </div>
   </div>
   <div class="preview-group" role="group" aria-label="属性" data-preview-scope="insights">
@@ -66,8 +66,12 @@
   </header>
   <main>
     <section class="intro" data-preview-module="intro">
-      <h1>探索AI购物全新经营场景</h1>
-      <p>每天有大量用户在豆包主动发起购物咨询</p>
+      <h1>把握AI购物机会 拓增量</h1>
+      <div class="intro-messages">
+        <p>每天有大量用户在豆包主动发起购物咨询</p>
+        <p>深度解析用户需求智能匹配，拓展新增量</p>
+        <p>自动同步抖店在售商品，轻松开启新渠道</p>
+      </div>
     </section>
 
     <div class="sections">
@@ -106,8 +110,8 @@
         <div class="heading"><h2 id="ranking-title">本店豆包热卖</h2><button class="more" data-details="ranking">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
         <div id="products" class="products"></div>
       </section>
-      <section class="card" data-preview-module="search" aria-labelledby="search-title">
-        <div class="heading"><h2 id="search-title">发豆包热搜商品</h2><button class="more" data-details="categories">更多类目<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
+      <section class="card" data-preview-module="search" data-variant="two" aria-labelledby="search-title">
+        <div class="heading"><h2 id="search-title">发豆包热搜商品</h2><button class="more" data-details="categories">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
         <div class="carousel-motion"><div id="hot-search" class="hot-search"></div></div>
         <div id="search-pages" class="pager" aria-label="热搜分页"></div>
       </section>
@@ -162,6 +166,29 @@
         </div>
         <button class="campaign-rules" aria-label="混资活动规则" data-details="campaign-rules">规则</button>
         <img class="campaign-coupon campaign-original" src="figma-assets/campaign-coupon.svg" alt="">
+      </section>
+      <section class="card operation-tips" aria-labelledby="operation-tips-title" data-node-id="2597:75443">
+        <div class="heading">
+          <h2 id="operation-tips-title">了解豆包经营技巧</h2>
+          <button class="more" type="button" data-details="operation-tips">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button>
+        </div>
+        <div class="operation-tips-track" tabindex="0" role="region" aria-label="豆包经营教程">
+          <article class="operation-tip">
+            <img class="operation-tip-cover" src="figma-assets/tips-doubao-launch.png" alt="豆包运营篇">
+            <h3>抢先布局豆包运营专区</h3>
+            <p class="operation-tip-meta"><img src="figma-assets/tips-popular.svg" alt=""><span>9976人看过</span><span>4.9分</span></p>
+          </article>
+          <article class="operation-tip">
+            <img class="operation-tip-cover" src="figma-assets/tips-ai-shopping.png" alt="手把手教你抓住 AI购物新机会">
+            <h3>跟着豆包用户购前咨询</h3>
+            <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
+          </article>
+          <article class="operation-tip">
+            <img class="operation-tip-cover" src="figma-assets/tips-channel-operations.png" alt="豆包运营篇 · 豆包渠道运营方法论">
+            <h3>豆包渠道运营方法论</h3>
+            <p class="operation-tip-meta"><span>18196人看过</span><span>4.9分</span></p>
+          </article>
+        </div>
       </section>
     </div>
   </main>
