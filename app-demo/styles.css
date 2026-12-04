@@ -534,7 +534,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .insight-accordion-card summary::-webkit-details-marker { display: none; }
 .insight-accordion-label, .insight-accordion-toggle { display: flex; align-items: center; }
 .insight-accordion-label { gap: 8px; color: #111; }
-.insight-accordion-label b { font-weight: 500; }
+.insight-accordion-label b { font-size: 14px; font-weight: 500; line-height: 20px; }
 .insight-accordion-label small { padding: 0 4px; border: 1px solid #dfe2e6; border-radius: 4px; color: var(--quiet); font-size: 12px; line-height: 16px; }
 .insight-accordion-toggle { color: var(--quiet); }
 .insight-accordion-toggle img { transform: rotate(90deg); }
