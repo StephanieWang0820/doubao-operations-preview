@@ -5,6 +5,6 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#e6e9ef",
+  "background_color": "#dae9ff",
   "theme_color": "#dae9ff"
 }

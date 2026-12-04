@@ -52,6 +52,9 @@ img { display: block; }
   line-height: 16px;
   white-space: nowrap;
 }
+@media (display-mode: standalone) {
+  html, body { background-color: var(--header-blue); }
+}
 html:has(body.is-immersive),
 body.is-immersive {
   overflow: hidden;
