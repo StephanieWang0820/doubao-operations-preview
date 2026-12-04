@@ -700,6 +700,13 @@ previewButtons.forEach(button => button.addEventListener('click', () => {
   drawTrend();
 }));
 
+const fullscreenToggle = $('.preview-fullscreen');
+fullscreenToggle.addEventListener('click', () => {
+  const immersive = document.body.classList.toggle('is-immersive');
+  fullscreenToggle.textContent = immersive ? '退出全屏' : '全屏体验';
+  updateHeaderBackground();
+});
+
 scrollContent.addEventListener('scroll', updateHeaderBackground, { passive: true });
 updateHeaderBackground();
 

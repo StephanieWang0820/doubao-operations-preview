@@ -41,6 +41,40 @@ img { display: block; }
 .preview-switch { display: flex; gap: 2px; padding: 1px; background: #f4f5f8; border-radius: 7px; }
 .preview-switch button { padding: 2px 5px; border-radius: 5px; color: var(--muted); font-size: var(--preview-label-size); line-height: 15px; white-space: nowrap; }
 .preview-switch button[aria-pressed="true"] { background: var(--card); color: #000; }
+.preview-fullscreen {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: white;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+body.is-immersive {
+  --preview-toolbar-height: 0px;
+  --phone-height: 100dvh;
+  --page-header-height: calc(44px + env(safe-area-inset-top));
+}
+.is-immersive .preview-toolbar {
+  position: fixed;
+  z-index: 3;
+  inset: auto max(12px, env(safe-area-inset-right)) calc(98px + max(0px, env(safe-area-inset-bottom) - 24px)) auto;
+  width: max-content;
+  overflow: visible;
+  padding: 0;
+}
+.is-immersive .preview-group,
+.is-immersive .status,
+.is-immersive .system-home { display: none; }
+.is-immersive .preview-fullscreen {
+  padding: 6px 10px;
+  border: 1px solid #dfe2e6;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+.is-immersive .phone { width: 100%; }
+.is-immersive .channel-header { padding-top: env(safe-area-inset-top); }
+.is-immersive dialog { width: 100%; }
 .phone {
   --intro-curve: url("figma-assets/imgVector392346483.svg");
   --dock-tab-height: 58px;
