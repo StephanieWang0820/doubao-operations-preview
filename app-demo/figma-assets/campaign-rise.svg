@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12.8571" height="18" viewBox="0 0 12.8571 18" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Frame 2053141627">
+<g id="Vector">
+<use xlink:href="#stroke0_0_42" fill="url(#paint0_linear_0_42)"/>
+<use xlink:href="#stroke0_0_42" fill="url(#paint1_linear_0_42)"/>
+<use xlink:href="#stroke0_0_42" fill="url(#paint2_linear_0_42)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_42" x1="6.92696" y1="1.7666" x2="7.18673" y2="22.7249" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF002F"/>
+<stop offset="0.309537" stop-color="#FF002F"/>
+<stop offset="1" stop-color="#FF4262" stop-opacity="0.13"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_42" x1="17.5" y1="16.25" x2="3.24489" y2="1.78133" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF002F"/>
+<stop offset="1" stop-color="#FF6600"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_42" x1="16" y1="16.25" x2="3.24489" y2="1.78133" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF4400"/>
+<stop offset="1" stop-color="#FF9500"/>
+</linearGradient>
+<path id="stroke0_0_42" d="M7.15405 1.86853L11.9316 7.32206C11.9695 7.36517 11.9941 7.41824 12.0025 7.47492C12.0109 7.5316 12.0027 7.5895 11.9789 7.64167C11.9552 7.69385 11.9168 7.73809 11.8684 7.76911C11.8201 7.80012 11.7638 7.8166 11.7063 7.81656H9.35798C9.28581 7.81594 9.21591 7.84163 9.16144 7.88879C9.10697 7.93594 9.07169 8.00131 9.06224 8.07258C8.88621 9.34215 7.82297 14.957 2.78843 15.7882C2.72267 15.8008 2.65456 15.7911 2.59499 15.7607C2.53541 15.7302 2.48783 15.6807 2.45984 15.6201C2.43185 15.5595 2.42508 15.4913 2.44061 15.4264C2.45614 15.3615 2.49308 15.3036 2.5455 15.2621C3.40807 14.5888 4.53468 13.2841 4.85153 10.9624C4.97318 10.0193 5.03199 9.06909 5.02757 8.11817C5.02759 8.03845 4.99629 7.96189 4.94036 7.90487C4.88443 7.84784 4.80832 7.81489 4.72831 7.81306H2.14767C2.09015 7.81309 2.03384 7.79662 1.98548 7.7656C1.93712 7.73458 1.89875 7.69034 1.87498 7.63816C1.85121 7.58599 1.84303 7.5281 1.85143 7.47141C1.85983 7.41473 1.88445 7.36166 1.92235 7.31856L6.7034 1.86853C6.73149 1.83651 6.76613 1.81086 6.80499 1.79328C6.84385 1.7757 6.88604 1.7666 6.92872 1.7666C6.9714 1.7666 7.01359 1.7757 7.05245 1.79328C7.09132 1.81086 7.12596 1.83651 7.15405 1.86853Z"/>
+</defs>
+</svg>

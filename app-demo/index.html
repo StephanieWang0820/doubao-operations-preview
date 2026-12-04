@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dae9ff">
+  <title>豆包运营专区 · APP Demo</title>
+  <link rel="stylesheet" href="styles.css?v=insight-card-bottom-padding">
+  <script src="demo.js?v=ranking-seven-day-label" defer></script>
+</head>
+<body>
+<nav class="preview-toolbar" aria-label="预览方案">
+  <div class="preview-group" role="group" aria-label="数据" data-preview-scope="performance">
+    <span class="preview-label" aria-hidden="true">数据</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
+    </div>
+  </div>
+  <div class="preview-group" role="group" aria-label="榜单" data-preview-scope="ranking">
+    <span class="preview-label" aria-hidden="true">榜单</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
+      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="false">方案3</button>
+    </div>
+  </div>
+  <div class="preview-group" role="group" aria-label="商机" data-preview-scope="search">
+    <span class="preview-label" aria-hidden="true">商机</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
+    </div>
+  </div>
+  <div class="preview-group" role="group" aria-label="属性" data-preview-scope="insights">
+    <span class="preview-label" aria-hidden="true">属性</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="false">方案2</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案3</button>
+    </div>
+  </div>
+  <div class="preview-group" role="group" aria-label="混资" data-preview-scope="campaign">
+    <span class="preview-label" aria-hidden="true">混资</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
+    </div>
+  </div>
+</nav>
+<div class="phone" id="app-preview" data-node-id="2452:15541">
+  <header class="channel-header">
+    <div class="status" aria-hidden="true"><b>9:41</b><img src="figma-assets/imgFrame16746.svg" alt=""></div>
+    <nav class="channels" aria-label="流量频道">
+      <button data-preview="短视频">短视频</button><button data-preview="图文">图文</button><button aria-current="page" data-current>豆包</button><button data-preview="直播">直播</button><button data-preview="推荐卡">推荐卡</button><button data-preview="搜索">搜索</button>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" data-preview-module="intro">
+      <h1>探索AI购物全新经营场景</h1>
+      <p>每天有大量用户在豆包主动发起购物咨询</p>
+      <img class="intro-edge" src="figma-assets/imgVector392346483.svg" alt="">
+    </section>
+
+    <div class="sections">
+      <section class="card" id="performance" data-preview-module="performance" aria-labelledby="performance-title">
+        <div class="heading">
+          <h2 id="performance-title">经营数据</h2>
+          <div class="filters">
+            <label><span class="sr-only">店铺范围</span><span class="filter-value" aria-hidden="true">全店</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span><select id="store"><option value="all">全店</option><option value="self">自营</option><option value="other">非自营</option></select></label>
+            <img src="figma-assets/img.svg" alt="">
+            <label><span class="sr-only">统计周期</span><span class="filter-value" aria-hidden="true">近7天</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span><select id="period"><option value="7">近7天</option><option value="1">近1天</option><option value="30">近30天</option></select></label>
+            <img src="figma-assets/img.svg" alt="">
+            <button class="more" data-details="metrics">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button>
+          </div>
+        </div>
+        <div class="carousel-motion"><div id="metrics" class="metrics"></div></div>
+        <div id="metric-pages" class="pager" aria-label="指标分页"></div>
+        <details class="trend">
+          <summary><span>展开趋势图</span><img src="figma-assets/imgRectangle11112958.svg" alt=""></summary>
+          <div class="trend-plot">
+            <div class="chart-y" id="chart-y" aria-hidden="true"></div>
+            <div class="chart-plot">
+              <div class="trend-grid" aria-hidden="true">
+                <img src="figma-assets/trend-HLine.svg" alt=""><img src="figma-assets/trend-HLine1.svg" alt=""><img src="figma-assets/trend-HLine.svg" alt=""><img src="figma-assets/trend-HLine.svg" alt=""><img src="figma-assets/trend-HLine.svg" alt=""><img src="figma-assets/trend-HLine.svg" alt="">
+              </div>
+              <div class="trend-reference" aria-hidden="true" hidden>
+                <img src="figma-assets/trend-Vector7315.svg" alt=""><img src="figma-assets/trend-Vector7314.svg" alt=""><img src="figma-assets/trend-Vector7312.svg" alt=""><img src="figma-assets/trend-Vector7313.svg" alt="">
+              </div>
+              <canvas id="chart" tabindex="0" role="img" aria-label="指标趋势图，按左右方向键查看时间点"></canvas>
+              <output id="chart-point" aria-live="polite"></output>
+            </div>
+            <div id="chart-axis" class="chart-axis" aria-hidden="true"></div>
+          </div>
+        </details>
+      </section>
+      <section class="card" data-preview-module="ranking" aria-labelledby="ranking-title">
+        <div class="heading"><h2 id="ranking-title">本店豆包热卖</h2><button class="more" data-details="ranking">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
+        <div id="products" class="products"></div>
+      </section>
+      <section class="card" data-preview-module="search" aria-labelledby="search-title">
+        <div class="heading"><h2 id="search-title">发豆包热搜商品</h2><button class="more" data-details="categories">更多类目<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
+        <div class="carousel-motion"><div id="hot-search" class="hot-search"></div></div>
+        <div id="search-pages" class="pager" aria-label="热搜分页"></div>
+      </section>
+      <section class="card purchase-insights" id="purchase-insights" data-preview-module="insights" aria-labelledby="purchase-insights-title" data-node-id="2549:21129">
+        <div class="insight-heading">
+          <h2 id="purchase-insights-title">用户购前关注信息</h2>
+          <button class="insight-category" data-details="insight-category">冰箱<img src="figma-assets/intent-drop.svg" alt=""></button>
+        </div>
+        <div class="insight-intro">
+          <div class="insight-illustration" aria-hidden="true">
+            <img src="figma-assets/intent-fridge.png" alt="">
+            <img src="figma-assets/intent-ring.png" alt="">
+          </div>
+          <div class="insight-intro-copy"><h3>用户买「冰箱」前更关注</h3><p class="insight-intro-caption">看原声完善商品信息，精准匹配用户</p></div>
+        </div>
+        <div class="insight-track" id="insight-track" aria-label="购前关注项"></div>
+        <div class="insight-topics-panel" data-node-id="2533:81047">
+          <div class="insight-topic-track" role="group" aria-label="购前关注项"></div>
+          <div class="insight-topic-heading">
+            <img src="figma-assets/insight-topic-quote.svg" alt="">
+            <h3>看原声完善商品，匹配用户更精准</h3>
+            <span aria-hidden="true"><img src="figma-assets/insight-topic-divider.svg" alt=""></span>
+          </div>
+          <div class="insight-topic-voices" aria-live="polite"></div>
+        </div>
+        <div class="insight-accordion-panel" data-node-id="2556:22453">
+          <div class="carousel-motion"><div id="insight-accordion" class="insight-accordion"></div></div>
+          <div id="insight-pages" class="pager" aria-label="购前关注分页"></div>
+        </div>
+        <button class="insight-edit" data-details="insight-edit">去完善商品信息</button>
+      </section>
+      <section class="campaign" id="campaign" data-preview-module="campaign" aria-label="豆包混资活动" data-node-id="2536:5096">
+        <h2 class="campaign-title campaign-original">
+          <span>报名豆包混资活动, 预估品均成交</span>
+          <strong class="campaign-uplift"><img src="figma-assets/campaign-rise.svg" alt="预计提升">15.1%</strong>
+        </h2>
+        <div class="campaign-actions campaign-original">
+          <p>平台补贴最高出资约为商家2倍</p>
+          <button class="campaign-enroll" data-details="campaign-enroll">去电脑端报名<span class="action-chevron" aria-hidden="true"><img src="figma-assets/campaign-chevron.svg" alt=""></span></button>
+        </div>
+        <div class="campaign-two-heading">
+          <div class="campaign-two-copy">
+            <h2 class="campaign-title"><span>报名豆包混资活动成交</span><strong class="campaign-uplift"><img src="figma-assets/campaign-two-rise.svg" alt="提升">15.1%</strong></h2>
+            <p>给豆包设置专属优惠，快速提转化</p>
+          </div>
+          <button class="campaign-enroll" data-details="campaign-enroll">去电脑端报名</button>
+        </div>
+        <div class="campaign-two-benefits">
+          <div><p><img src="figma-assets/campaign-two-check.svg" alt="">平台补贴</p><span>最高出资为商家2倍</span></div>
+          <img src="figma-assets/campaign-two-divider.svg" alt="">
+          <div><p><img src="figma-assets/campaign-two-check.svg" alt="">高效提转化</p><span>豆包渠道专属价</span></div>
+        </div>
+        <button class="campaign-rules" aria-label="混资活动规则" data-details="campaign-rules">规则</button>
+        <img class="campaign-coupon campaign-original" src="figma-assets/campaign-coupon.svg" alt="">
+      </section>
+    </div>
+  </main>
+  <footer class="dock">
+    <nav class="dock-main" aria-label="商家应用导航" data-node-id="2522:26966">
+      <button data-preview="首页"><span class="dock-icon" aria-hidden="true"><img src="figma-assets/imgFrame1312317986.svg" alt=""></span><span>首页</span></button>
+      <button data-preview="消息"><span class="dock-icon" aria-hidden="true"><img src="figma-assets/imgGroup2134594162.svg" alt=""></span><span>消息</span></button>
+      <button data-preview="发布"><span class="dock-icon" aria-hidden="true"><img src="figma-assets/imgFrame1312317988.svg" alt=""></span><span>发布</span></button>
+      <button aria-current="page" data-current><span class="dock-icon" aria-hidden="true"><img src="figma-assets/imgGroup2147238936.svg" alt=""></span><span>流量运营</span></button>
+      <button data-preview="营销推广"><span class="dock-icon" aria-hidden="true"><img src="figma-assets/imgGroup2134594164.svg" alt=""></span><span>营销推广</span></button>
+    </nav>
+    <button class="dock-ai" data-preview="AI助手"><span><img src="figma-assets/imgRectangle.png" alt=""></span>AI助手</button>
+    <img class="system-home" src="figma-assets/img1.svg" alt="">
+  </footer>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-header"><h2 id="sheet-title"></h2><form method="dialog"><button aria-label="关闭">×</button></form></div>
+  <div id="sheet-body"></div>
+</dialog>
+</body>
+</html>

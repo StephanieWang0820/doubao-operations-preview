@@ -1,0 +1,773 @@
+const $ = (selector) => document.querySelector(selector);
+const asset = (name) => name.startsWith('../') ? name : 'figma-assets/' + name;
+const image = (name, className = '') => `<img src="${asset(name)}" alt="" class="${className}">`;
+const metrics = [
+  ['成交金额', 3224.88, '¥', '万', false],
+  ['成交订单数', 3224, '', '', false],
+  ['结算金额', 3224.88, '¥', '万', true],
+  ['成交人数', 3224, '', '', true],
+  ['退款率(支付时间)', 3224.88, '¥', '万', false],
+  ['成交退款金额', 3224.88, '¥', '万', false],
+  ['商品曝光次数', 52.4, '', '万', false],
+  ['商品点击次数', 4.32, '', '万', false],
+  ['客单价', 97.87, '¥', '', true],
+  ['首购客户数', 2635, '', '', false],
+  ['复购客户数', 589, '', '', true],
+  ['首购客户成交金额', 2674.3, '¥', '万', false],
+  ['复购客户成交金额', 550.58, '¥', '万', true],
+  ['复购率', 18.27, '', '%', false],
+  ['商品曝光点击率（次数）', 8.24, '', '%', false],
+  ['商品点击-成交率（次数）', 7.46, '', '%', true],
+  ['商品曝光-成交率（次数）', 16.08, '', '%', false],
+  ['千次曝光用户支付金额', 15739.30, '¥', '', false]
+];
+const metricsPerPage = 6;
+// 前四项来自 PC 成交商品榜，第五项取自 PC 混资券成交明细。
+const rankedCards = [
+  {"photo": "../assets/ranking-haier-washer.png", "name": "海尔初色大容量超薄变频 洗衣机家用无霜变频旗舰官", "value": "¥3,202.33", "badge": 0, "metric": "近7日成交金额"},
+  {"photo": "../assets/ranking-haier-tv.png", "name": "海尔小红花品质款电视85H5D 85吋高刷高色域大内存4K游戏护眼电视级能效家用无霜变频旗舰官", "value": "¥2,806.50", "badge": 1, "metric": "近7日成交金额"},
+  {"photo": "../assets/ranking-haier-washer-auto.png", "name": "海尔全自动减震除螨洗脱一体租房宿舍", "value": "¥2,368.00", "badge": 2, "metric": "近7日成交金额"},
+  {"photo": "../assets/ranking-haier-waterheater.png", "name": "海尔BK5PLUS速热80L储水式电热水器正品【家用一级能效】", "value": "¥1,986.20", "badge": 2, "metric": "近7日成交金额"},
+  {"photo": "../assets/ranking-haier-tv.png", "name": "【自营】海尔小红花电视50H5D 50吋大内存高清游戏家用护眼客厅电视", "value": "¥5,900.25", "badge": 2, "metric": "券引导支付金额"}
+];
+const rankingVariant = () => $('[data-preview-module="ranking"]').dataset.variant ?? 'one';
+const badges = [
+  ['imgRectangle2131357363.svg', 'imgUnion.svg', 'imgUnion1.svg'],
+  ['imgRectangle2131357364.svg', 'imgUnion2.svg', 'imgUnion3.svg'],
+  ['imgRectangle2131357365.svg', 'imgUnion4.svg', 'imgUnion5.svg']
+];
+const searches = [
+  { name: '白色十字对开门冰箱', photo: 'imgImage1.png', category: '冰箱', volume: '5万–7.5万', sales: '¥5万–¥7.5万', change: '7.1%' },
+  { name: '自清洁壁挂式空调', photo: 'imgImage2.png', category: '空调', volume: '5万–7.5万', sales: '¥5万–¥7.5万', change: '7.1%' },
+  { name: '新一级能效变频空调', photo: '../assets/search-ac.png', category: '空调', volume: '4万–6万', sales: '¥3万–¥5万', change: '6.2%' },
+  { name: '滚筒洗烘一体洗衣机', photo: '../assets/search-washer.png', category: '洗衣机', volume: '2.5万–4万', sales: '¥2万–¥4万', change: '2.3%' },
+  { name: '家用零冷水热水器', photo: '../assets/search-waterheater.png', category: '热水器', volume: '1万–2.5万', sales: '¥1万–¥2万', change: '4.1%' },
+  { name: '新风静音家用空调', photo: '../assets/search-ac.png', category: '空调', volume: '2万–4万', sales: '¥1.5万–¥3万', change: '2.8%' }
+];
+const searchesPerPage = 2;
+const searchCategories = ['全部类目', ...new Set(searches.map(item => item.category))];
+const multipliers = { all: 1, self: .68, other: .32 };
+const cycles = {
+  1: { weight: .17, axis: ['11/29'], samples: [1] },
+  7: { weight: 1, axis: ['11/23','11/24','11/25','11/26','11/27','11/28','11/29'], samples: [.12,.14,.10,.17,.13,.15,.19] },
+  30: { weight: 4.2, axis: ['10/31','11/05','11/10','11/15','11/20','11/25','11/29'], samples: [.10,.13,.12,.15,.14,.17,.19] }
+};
+let metricPage = 0;
+let searchPage = 0;
+let searchCategory = searchCategories[0];
+let selectedPoint = null;
+let activeMetric = null;
+const sheet = $('#sheet');
+const scrollContent = $('main');
+const channelHeader = $('.channel-header');
+const previewButtons = document.querySelectorAll('[data-preview-plan]');
+const previewModules = [...document.querySelectorAll('[data-preview-module]')];
+const trend = $('.trend');
+const canvas = $('#chart');
+const context = canvas.getContext('2d');
+const cycle = () => cycles[$('#period').value];
+const isFeaturedLayout = () => $('#performance').dataset.variant === 'two';
+const firstMetricPageSize = () => isFeaturedLayout() ? 4 : metricsPerPage;
+const firstMetricOnPage = page => page === 0 ? 0 : firstMetricPageSize() + (page - 1) * metricsPerPage;
+const pageForMetric = index => index < firstMetricPageSize() ? 0 : 1 + Math.floor((index - firstMetricPageSize()) / metricsPerPage);
+
+function metricText(index, factor = 1) {
+  const [, value, prefix, unit] = metrics[index];
+  const scaled = value * (unit === '%' ? 1 : cycle().weight * multipliers[$('#store').value]) * factor;
+  return prefix + scaled.toLocaleString('zh-CN', {
+    minimumFractionDigits: prefix && !unit ? 2 : 0,
+    maximumFractionDigits: prefix || unit ? 2 : 0
+  }) + unit;
+}
+
+function pager(total, current, type) {
+  return Array.from({ length: total }, (_, i) =>
+    `<button aria-label="第 ${i + 1} 页" aria-pressed="${i === current}" data-page="${i}" data-group="${type}"></button>`
+  ).join('');
+}
+
+function renderMetrics() {
+  const start = firstMetricOnPage(metricPage);
+  const end = firstMetricOnPage(metricPage + 1);
+  const featured = isFeaturedLayout();
+  const showFeatured = featured && metricPage === 0;
+  const cardStart = start + Number(showFeatured);
+  const featuredMarkup = showFeatured ? `
+    <button type="button" class="featured-metric" data-metric="0" aria-pressed="${activeMetric === 0}">
+      <span class="featured-label">成交金额</span>
+      <span class="featured-value"><span>¥</span><b>${metricText(0).slice(1,-1)}</b><span>万</span></span>
+      <span class="featured-context">
+        <span>较上周期 <b class="featured-change">${image('imgProperty2.svg')}9.99%</b></span>
+        ${image('img.svg')}
+        <span>同行均值 <b class="featured-peer">¥6,345.23</b></span>
+      </span>
+    </button>` : '';
+  $('#metrics').innerHTML = featuredMarkup + metrics.slice(cardStart, end).map(([name, , , , down], i) => {
+    const index = cardStart + i;
+    const declines = down && !(featured && index === 2);
+    return `<button class="metric" data-metric="${index}" aria-pressed="${index === activeMetric}"><span>${name}</span><strong>${metricText(index)}</strong><small class="${declines ? 'down' : ''}">${image(declines ? 'imgProperty1.svg' : 'imgProperty2.svg')}9.99%</small></button>`;
+  }).join('');
+  $('#metric-pages').innerHTML = pager(pageForMetric(metrics.length - 1) + 1, metricPage, 'metric');
+}
+
+function rankingItems() {
+  const variant = rankingVariant();
+  if (variant === 'three') return rankedCards.slice(0, 3).map(item => ({ ...item, metric: '成交金额' }));
+  if (variant === 'two') return rankedCards.map(item => (
+    item.metric === '近7日成交金额' ? { ...item, metric: '7日成交金额' } : item
+  ));
+  return rankedCards;
+}
+
+function renderRanking() {
+  const variant = rankingVariant();
+  $('#ranking-title').textContent = variant === 'three' ? '本店豆包热卖' : '本店豆包热卖品';
+  $('#products').innerHTML = rankingItems().map(({ photo, name, value, badge, metric }, i) => {
+    const [standardBadge, left, right] = badges[badge];
+    const background = variant === 'two' ? `rank-compact-${badge + 1}.svg` : standardBadge;
+    const leaves = i >= 3 ? '' : image(left,'rank-left') + image(right,'rank-right');
+    const rank = `<span class="rank-badge">${image(background)}${leaves}<span>TOP</span><b>${i + 1}</b></span>`;
+    if (variant === 'three') {
+      return `<button class="product" data-product="${i}">${rank}<span class="product-photo">${image(photo)}</span><span class="ranking-row-name">${name}</span><span class="ranking-row-sales">${metric}<strong>${value}</strong></span></button>`;
+    }
+    const picture = `<span class="product-photo">${image(photo)}${variant === 'two' ? '' : rank}</span>`;
+    const copy = `<span class="ranking-card-copy"><span>${metric}</span><strong>${value}</strong></span>`;
+    return `<button class="product" data-product="${i}">${picture}${copy}${variant === 'two' ? rank : ''}</button>`;
+  }).join('');
+}
+
+const searchVariant = () => $('[data-preview-module="search"]').dataset.variant ?? 'one';
+const isPotentialSearch = () => searchVariant() === 'one';
+
+function renderSearch() {
+  const matching = searches.map((item, index) => ({ ...item, index }))
+    .filter(item => searchCategory === '全部类目' || item.category === searchCategory);
+  const start = searchPage * searchesPerPage;
+  const variant = searchVariant();
+  const potential = variant === 'one';
+  $('#search-title').textContent = potential ? '发布豆包潜力品' : '发豆包热搜商品';
+  $('#hot-search').innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
+    const changeBadge = `<span class="potential-change">${image('potential-rise.svg')}${change}</span>`;
+    const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
+    if (potential) return `<article class="potential-card">
+      <div class="potential-copy">
+        <button class="hot-title" data-search="${i}">${image('imgFrame2147240894.svg')}<span>${name}</span></button>
+        <dl>
+          <div><dt>搜索次数</dt><dd>${volume}</dd></div>
+          <div><dt>成交金额</dt><dd>${sales} ${changeBadge}</dd></div>
+        </dl>
+      </div>
+      <div class="potential-action">
+        <div class="potential-thumbs" aria-hidden="true">${image(photo)}</div>
+        <button data-publish="${i}" aria-label="${name}发相似品">发相似品</button>
+      </div>
+    </article>`;
+    if (variant === 'two') {
+      const thumbnail = image(i < 2 ? searches[0].photo : photo);
+      return `<article class="hot-detail-card">
+        <div class="hot-detail-top">
+          <div class="hot-detail-copy">
+            <button class="hot-title" data-search="${i}">${image('imgFrame2147240894.svg')}<span>${name}</span></button>
+            <span>${searchLabel}</span>
+          </div>
+          <span class="hot-detail-thumb" aria-hidden="true">${thumbnail}${thumbnail}</span>
+        </div>
+        <div class="hot-detail-bottom">
+          <div class="hot-detail-sales"><span>成交金额</span><strong>${sales.replaceAll('万', '<small>万</small>')}</strong>${changeBadge}</div>
+          <button data-publish="${i}" aria-label="${name}去发品">去发品</button>
+        </div>
+      </article>`;
+    }
+    return `<article class="hot-card"><button class="hot-title" data-search="${i}">${image('imgFrame2147240894.svg')}<span>${name}</span></button><div class="hot-main"><span class="hot-thumb">${image('imgImage.png')}${image(photo)}</span><div class="hot-copy"><span>商品成交金额</span><b>${sales}</b>${i >= searchesPerPage ? changeBadge : ''}</div></div><div class="hot-bottom"><span>${searchLabel}</span><button data-publish="${i}" aria-label="${name}去发品">去发品</button></div></article>`;
+  }).join('');
+  $('#search-pages').innerHTML = pager(Math.ceil(matching.length / searchesPerPage), searchPage, 'search');
+}
+
+function selectMetric(index) {
+  activeMetric = index;
+  selectedPoint = null;
+  document.querySelectorAll('#metrics [data-metric]').forEach(card => {
+    card.setAttribute('aria-pressed', Number(card.dataset.metric) === index);
+  });
+  drawTrend();
+}
+
+function drawTrend() {
+  $('.trend summary span').textContent = trend.open ? '收起' : '展开趋势图';
+  if (!trend.open || activeMetric === null || !context) return;
+  const reference = activeMetric === 0 && $('#period').value === '7' && $('#store').value === 'all';
+  $('.trend-reference').hidden = !reference;
+  const { axis, samples } = cycle();
+  const labels = reference ? ['00:00','00:02','00:04','00:06','00:08','00:10','00:12'] : axis;
+  const raw = samples.map((sample, i) => sample * (reference ? 1 : .82 + ((i * 3 + activeMetric * (i + 1)) % 7) * .07));
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  context.scale(scale, scale);
+  const x = i => raw.length < 2 ? width / 2 : 4 + (width - 8) * i / (raw.length - 1);
+  const y = i => height - 9 - raw[i] / Math.max(...raw) * (height - 20);
+
+  if (!reference) {
+    context.beginPath();
+    raw.forEach((_, i) => i ? context.lineTo(x(i), y(i)) : context.moveTo(x(i), y(i)));
+    context.strokeStyle = '#3377ff';
+    context.lineWidth = 2.5;
+    context.lineJoin = 'round';
+    context.stroke();
+  }
+  if (selectedPoint !== null || raw.length === 1) {
+    const at = selectedPoint ?? 0;
+    context.beginPath();
+    if (reference) {
+      context.moveTo(x(at), 8);
+      context.lineTo(x(at), height - 8);
+      context.strokeStyle = '#3377ff80';
+      context.lineWidth = 1;
+      context.stroke();
+    } else {
+      context.arc(x(at), y(at), 4, 0, Math.PI * 2);
+      context.fillStyle = '#3377ff';
+      context.fill();
+    }
+  }
+  canvas.setAttribute('aria-label', metrics[activeMetric][0] + '趋势图，按左右方向键查看时间点');
+  const maximum = Math.max(...raw);
+  const referenceTicks = ['255','205','15%','10%','5%','0'];
+  const ticks = reference ? referenceTicks : [1,.8,.6,.4,.2,0].map(factor => parseFloat(metricText(activeMetric, maximum * factor).replace(/[¥,]/g, '')).toLocaleString('zh-CN', { maximumFractionDigits: 0, notation: 'compact' }));
+  $('#chart-y').innerHTML = ticks.map(label => `<span>${label}</span>`).join('');
+  $('#chart-axis').innerHTML = labels.map(label => `<span>${label}</span>`).join('');
+  $('#chart-point').textContent = selectedPoint === null ? '' : labels[selectedPoint] + ' · ' + metricText(activeMetric, samples[selectedPoint]);
+}
+
+// 同步自 PC Demo 冰箱购前关注卡片。
+const insightFactors = {
+  "开门方式": {
+    "type": "决策信息",
+    "quotes": [
+      "想买台高度 175 厘米以内的冰箱，开门方式要左开门",
+      "我想买台侧开门的保鲜冰箱，有哪些合适的款式",
+      "我想买台 600升左右的零嵌式冰箱，开门方式选十字对开门的，有没有合适的推荐",
+      "家用冰箱选双开门还是抽屉式开门更合适",
+      "家里厨房门比较窄，买侧开门冰箱搬运和开门方便吗？",
+      "冰箱靠墙摆放，选什么开门方式拿取食材更顺手？"
+    ]
+  },
+  "品牌": {
+    "type": "决策信息",
+    "quotes": [
+      "想买台冰箱，哪个牌子的压缩机耐用、噪音小？",
+      "预算五千以内，海尔、美的和容声的冰箱怎么选？",
+      "家里用，想要保鲜好又省电的冰箱，哪个品牌口碑好？",
+      "有没有售后靠谱、维修方便的冰箱品牌推荐？",
+      "同样是十字对开门，海尔和美的哪款性价比更高？",
+      "租房用想买台耐用实惠的冰箱，有推荐的牌子吗？",
+      "想买国产冰箱，哪个品牌的保鲜和做工比较稳定？",
+      "家里有小孩，哪个冰箱品牌的售后和质量更让人放心？"
+    ]
+  },
+  "尺寸": {
+    "type": "决策信息",
+    "quotes": [
+      "冰箱位宽 90 厘米，预留空间后选多宽的冰箱合适？",
+      "想买一台 600 升左右的冰箱，机身尺寸大概多大？",
+      "家里厨房门比较窄，冰箱能不能顺利搬进去？",
+      "橱柜深度 60 厘米，选哪种尺寸的冰箱不容易凸出来？",
+      "冰箱两侧和顶部要留多少散热空间？",
+      "小户型想买大容量冰箱，有没有占地小一点的尺寸？",
+      "冰箱位高度只有 180 厘米，选多高的机型合适？",
+      "量冰箱尺寸时要不要把门、把手也算进去？"
+    ]
+  },
+  "容量": {
+    "type": "参考信息",
+    "quotes": [
+      "三口之家买多大容量的冰箱比较够用？",
+      "家里经常囤菜，500 升和 600 升的冰箱差别大吗？",
+      "两个人住，买 300 升左右的冰箱够不够？",
+      "家里五口人，冰箱选多大容量不容易放满？",
+      "想要冷冻空间大一些，选多大容量、什么分区合适？",
+      "冰箱标的总容量和实际能装的东西一样多吗？",
+      "平时一周采购一次，三口之家选 400 升够用吗？",
+      "冷藏和冷冻空间比例怎么选，囤肉比较多选多大合适？"
+    ]
+  },
+  "能效等级": {
+    "type": "参考信息",
+    "quotes": [
+      "冰箱一级能效比二级能效一年能省多少电？",
+      "每天都开着的冰箱，买一级能效有必要吗？",
+      "同容量冰箱里，能效等级不同电费差多少？",
+      "预算有限，能效等级和保鲜功能哪个更值得优先选？",
+      "一级能效冰箱价格贵一些，长期用划算吗？",
+      "怎么从参数上看冰箱耗电量高不高？",
+      "能效标识上的综合耗电量，按每天用电量怎么看？",
+      "家里夏天开门频繁，一级能效还能省下多少电？"
+    ]
+  },
+  "是否变频": {
+    "type": "参考信息",
+    "quotes": [
+      "冰箱买变频还是定频，日常使用差别明显吗？",
+      "变频冰箱是不是更安静？晚上放客厅会不会吵？",
+      "预算差几百元，变频款值得买吗？",
+      "变频冰箱的温度控制和保鲜效果会更好吗？",
+      "家里开关门比较频繁，选变频冰箱合适吗？",
+      "变频冰箱后期维修是不是更贵？",
+      "变频冰箱刚启动时声音大吗，夜里会不会影响睡觉？",
+      "变频和定频冰箱的温度波动差距明显吗？"
+    ]
+  },
+  "安装方式": {
+    "type": "加分信息",
+    "quotes": [
+      "冰箱送货上门后会帮忙安装和调平吗？",
+      "嵌入式冰箱安装前要预留哪些尺寸？",
+      "冰箱安装需要单独收费吗，拆旧机能一起处理吗？",
+      "家里楼道比较窄，大冰箱能送上楼吗？",
+      "冰箱靠墙摆放，安装时要留多少距离？",
+      "冰箱可以预约送货安装时间吗？",
+      "嵌入式冰箱装好后门板需要另外购买和安装吗？",
+      "安装冰箱前要不要先确认插座和地面排水位置？"
+    ]
+  },
+  "制冷循环系统": {
+    "type": "加分信息",
+    "quotes": [
+      "冰箱单循环和多循环有什么区别，串味会少一些吗？",
+      "想让冷藏和冷冻互不串味，选哪种循环系统？",
+      "多循环冰箱制冷会更均匀吗？",
+      "风冷冰箱的循环系统要怎么看？",
+      "不同制冷循环系统会影响耗电和噪音吗？",
+      "预算四千左右，有必要选独立多循环的冰箱吗？",
+      "独立循环能减少冷藏室和冷冻室之间的串味吗？",
+      "双循环和三循环日常使用起来差异大不大？"
+    ]
+  },
+  "产地": {
+    "type": "加分信息",
+    "quotes": [
+      "冰箱国产和进口的主要差别在哪里？",
+      "同一个品牌不同产地的冰箱，质量和配置一样吗？",
+      "买冰箱怎么看生产地和整机产地？",
+      "进口冰箱售后维修会不会不方便？",
+      "国产冰箱有哪些做工和用料比较好的型号？",
+      "进口冰箱价格高一些，实际使用体验差别大吗？",
+      "国内生产的进口品牌冰箱，和原产地版本配置一样吗？",
+      "买冰箱时产地会影响质保和配件供应吗？"
+    ]
+  }
+};
+const insightTopics = Object.keys(insightFactors);
+// 补齐方案3末页，原声来自 PC Demo 的冰箱问题示例。
+const extraAccordionFactors = {
+  "售后服务": {
+    "type": "加分信息",
+    "quotes": [
+      "冰箱整机和压缩机分别保修几年？",
+      "冰箱上门维修一般多久能响应？",
+      "买冰箱后发现制冷有问题，退换和保修怎么处理？",
+      "偏远地区买冰箱也能上门安装和维修吗？",
+      "冰箱过了保修期，常见维修大概要多少钱？",
+      "哪个冰箱品牌售后网点多，维修比较方便？",
+      "冰箱压缩机保修期内坏了，上门检修要收费吗？",
+      "搬家后冰箱需要重新安装，品牌售后能提供服务吗？"
+    ]
+  },
+  "保鲜效果": {
+    "type": "加分信息",
+    "quotes": [
+      "零度保鲜和普通冷藏有什么区别？",
+      "果蔬保鲜能维持多久？",
+      "肉类长期保存应该看什么功能？"
+    ]
+  },
+  "噪音": {
+    "type": "加分信息",
+    "quotes": [
+      "多少分贝算安静？",
+      "放在客厅附近会不会吵？",
+      "运行时偶尔有声音正常吗？"
+    ]
+  }
+};
+const insightAccordionPages = [
+  ['开门方式', '品牌', '能效等级', '是否变频'],
+  ['尺寸', '容量', '安装方式', '制冷循环系统'],
+  ['产地', '售后服务', '保鲜效果', '噪音']
+];
+const insightFilterTopics = ['开门方式', '品牌', '能效等级', '尺寸', '容量', '是否变频', '安装方式', '制冷循环系统', '产地'];
+let insightPage = 0;
+let openInsightTopic = insightAccordionPages[0][0];
+
+function renderInsightAccordion() {
+  const topics = insightAccordionPages[insightPage];
+  $('#insight-accordion').innerHTML = topics.map((topic, i) => {
+    const { type, quotes } = insightFactors[topic] ?? extraAccordionFactors[topic];
+    return `
+    <details name="purchase-insights-factors" class="insight-accordion-card"${topic === openInsightTopic ? ' open' : ''}>
+      <summary>
+        <span class="insight-accordion-label"><b>${topic}</b><small>${type}</small></span>
+        <span class="insight-accordion-toggle"><span class="action-chevron" aria-hidden="true">${image('imgFrame2147239408.svg')}</span></span>
+      </summary>
+      <div class="insight-divider" aria-hidden="true">${image('intent-quote.svg')}${image('intent-accordion-divider.svg')}</div>
+      <div class="insight-voices">
+        ${quotes.slice(0, 2).map(quote => `<p>“${quote}”</p>`).join('')}
+        <span class="insight-card-closequote" aria-hidden="true">${image('insight-v3-close.svg')}</span>
+        <button class="more" data-insight-accordion-topic="${i}" aria-label="查看${topic}的更多原声">更多原声<span class="action-chevron" aria-hidden="true">${image('imgFrame2147239409.svg')}</span></button>
+      </div>
+    </details>`;
+  }).join('');
+  $('#insight-pages').innerHTML = pager(insightAccordionPages.length, insightPage, 'insight');
+}
+
+function centerInsightTopic(animate = false) {
+  const track = $('.insight-topic-track');
+  const selected = track.querySelector('[aria-pressed="true"]');
+  if (!selected || !track.clientWidth) return;
+
+  const trackBox = track.getBoundingClientRect();
+  const selectedBox = selected.getBoundingClientRect();
+  const centered = track.scrollLeft + selectedBox.left - trackBox.left +
+    (selectedBox.width - track.clientWidth) / 2;
+  const left = Math.max(0, Math.min(centered, track.scrollWidth - track.clientWidth));
+  track.scrollTo({
+    left,
+    behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant'
+  });
+}
+
+function renderInsightTopic(index) {
+  $('.insight-topic-track').querySelectorAll('[data-insight-filter]').forEach(button => {
+    button.setAttribute('aria-pressed', Number(button.dataset.insightFilter) === index);
+  });
+  $('.insight-topic-voices').innerHTML = insightFactors[insightFilterTopics[index]].quotes.slice(0, 3).map((quote, row) =>
+    `<p>${image(row === 0 ? 'insight-comment-first.svg' : 'insight-comment.svg')}<span>“${quote}”</span></p>`
+  ).join('');
+  centerInsightTopic(true);
+}
+
+function renderPurchaseInsights() {
+  $('.insight-topic-track').innerHTML = insightFilterTopics.map((topic, index) =>
+    `<button type="button" data-insight-filter="${index}" aria-pressed="false"><span>${topic}</span><small>${insightFactors[topic].type}</small></button>`
+  ).join('');
+  $('#insight-track').innerHTML = insightTopics.map(topic => {
+    const { type, quotes } = insightFactors[topic];
+    return `
+    <article class="insight-card">
+      <header class="insight-card-heading"><h3>${topic}</h3><span>${type}</span></header>
+      <div class="insight-divider" aria-hidden="true">${image('insight-v1-open.svg')}${image('insight-v1-rule.svg')}</div>
+      <div class="insight-voices">
+        ${quotes.slice(0, 2).map(quote => `<p>“${quote}”</p>`).join('')}
+        <span class="insight-card-closequote" aria-hidden="true">${image('insight-v1-close.svg')}</span>
+        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声">更多原声<span class="action-chevron" aria-hidden="true">${image('insight-v1-arrow.svg')}</span></button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function show(title, content) {
+  $('#sheet-title').textContent = title;
+  $('#sheet-body').innerHTML = content;
+  if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = 0;
+  sheet.querySelector('button[aria-label="关闭"]').focus();
+}
+
+const carouselTransitions = new WeakMap();
+
+function animatePageChange(track, direction, render) {
+  carouselTransitions.get(track)?.();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !track.animate) {
+    render();
+    return;
+  }
+
+  const viewport = track.parentElement;
+  const startHeight = track.offsetHeight;
+  const outgoing = track.cloneNode(true);
+  outgoing.removeAttribute('id');
+  outgoing.querySelectorAll('details[name]').forEach(card => card.removeAttribute('name'));
+  outgoing.classList.add('carousel-outgoing');
+  outgoing.inert = true;
+  outgoing.setAttribute('aria-hidden', 'true');
+  viewport.append(outgoing);
+  render();
+
+  const timing = { duration: 300, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both' };
+  const translate = offset => ({ transform: `translateX(${offset}%)` });
+  const incoming = track.animate([translate(direction * 100), translate(0)], timing);
+  const leaving = outgoing.animate([translate(0), translate(-direction * 100)], timing);
+  const resize = viewport.animate([{ height: `${startHeight}px` }, { height: `${track.offsetHeight}px` }], timing);
+  const clean = () => {
+    incoming.cancel();
+    leaving.cancel();
+    resize.cancel();
+    outgoing.remove();
+    carouselTransitions.delete(track);
+  };
+  carouselTransitions.set(track, clean);
+  incoming.onfinish = clean;
+}
+
+function changeCarouselPage(group, next) {
+  const current = group === 'metric' ? metricPage : group === 'insight' ? insightPage : searchPage;
+  if (next === current) return false;
+  const track = group === 'metric' ? $('#metrics') : group === 'insight' ? $('#insight-accordion') : $('#hot-search');
+  if (group === 'insight') {
+    const topics = insightAccordionPages[current];
+    const openIndex = [...track.children].findIndex(card => card.open);
+    if (openIndex !== -1 || topics.includes(openInsightTopic)) {
+      openInsightTopic = topics[openIndex] ?? null;
+    }
+  }
+  animatePageChange(track, Math.sign(next - current), () => {
+    if (group === 'metric') {
+      metricPage = next;
+      renderMetrics();
+      if (trend.open) selectMetric(firstMetricOnPage(metricPage));
+    } else if (group === 'insight') {
+      insightPage = next;
+      renderInsightAccordion();
+    } else {
+      searchPage = next;
+      renderSearch();
+    }
+  });
+  return true;
+}
+
+for (const [group, track] of [['metric', '#metrics'], ['search', '#hot-search'], ['insight', '#insight-accordion']]) {
+  const viewport = $(track).parentElement;
+  const pages = $('#' + group + '-pages');
+  function turnPage(forward) {
+    const active = pages.querySelector('[aria-pressed="true"]');
+    const next = forward ? active?.nextElementSibling : active?.previousElementSibling;
+    if (next) changeCarouselPage(group, Number(next.dataset.page));
+  }
+
+  let wheelDistance = 0;
+  let wheelDirection = 0;
+  let previousWheelSpeed = 0;
+  let lastWheelTime = -Infinity;
+  let wheelTurned = false;
+  function handleCarouselWheel(event) {
+    const dx = event.deltaX;
+    if (event.ctrlKey || Math.abs(dx) <= Math.abs(event.deltaY) * 1.25) return;
+    event.preventDefault();
+
+    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientWidth : 1;
+    const speed = Math.abs(dx * scale);
+    const direction = Math.sign(dx);
+    const afterPause = event.timeStamp - lastWheelTime > 120;
+    // A new swipe can begin while the previous swipe's momentum is still fading.
+    const afterMomentum = previousWheelSpeed <= 8 && speed >= Math.max(12, previousWheelSpeed * 3);
+    if (afterPause || direction !== wheelDirection || afterMomentum) {
+      wheelDistance = 0;
+      wheelTurned = false;
+    }
+    lastWheelTime = event.timeStamp;
+    wheelDirection = direction;
+    previousWheelSpeed = speed;
+    if (wheelTurned) return;
+
+    wheelDistance += speed;
+    if (wheelDistance < 40) return;
+    wheelTurned = true;
+    turnPage(direction > 0);
+  }
+  viewport.addEventListener('wheel', handleCarouselWheel, { passive: false });
+  pages.addEventListener('wheel', handleCarouselWheel, { passive: false });
+
+  let start;
+  let suppressClick = false;
+  viewport.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    suppressClick = false;
+  });
+  viewport.addEventListener('pointercancel', () => { start = null; });
+  window.addEventListener('pointerup', event => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    suppressClick = true;
+    turnPage(dx < 0);
+  });
+  viewport.addEventListener('click', event => {
+    if (!suppressClick || event.detail === 0) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  viewport.addEventListener('dragstart', event => event.preventDefault());
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const { page, group, product, search, publish, metric, details, preview, trend: trendIndex, category } = button.dataset;
+  if (page !== undefined && changeCarouselPage(group, Number(page))) {
+    $('#' + group + '-pages').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
+  if (details === 'metrics') show('经营数据', metrics.map(([name], i) => `<button class="sheet-row" data-metric="${i}"><span>${name}</span><strong>${metricText(i)}</strong></button>`).join(''));
+  if (details === 'ranking') show($('#ranking-title').textContent, rankingItems().map(({ name, value }, i) => `<button class="sheet-row" data-product="${i}"><span>${i + 1}. ${name}</span><strong>${value}</strong></button>`).join(''));
+  if (details === 'categories') show('更多类目', searchCategories.map((name, i) => `<button class="sheet-row" data-category="${i}">${name}</button>`).join(''));
+  if (button.hasAttribute('data-insight-filter')) renderInsightTopic(Number(button.dataset.insightFilter));
+  if (details === 'insight-category') show('选择类目', '<button class="sheet-row" data-details="insight-select-fridge">电器/大家电/冰箱 <span>已选</span></button>');
+  if (details === 'insight-select-fridge') sheet.close();
+  if (details === 'insight-edit') show('完善商品信息', '<p>类目：电器/大家电/冰箱</p><p>建议在商品属性或详情中补充开门方式和品牌信息。</p><p>此处为商品编辑演示入口。</p>');
+  const insightTopic = button.dataset.insightTopic ??
+    insightAccordionPages[insightPage][Number(button.dataset.insightAccordionTopic)];
+  if (insightTopic) show(insightTopic + ' · 用户原声', (insightFactors[insightTopic] ?? extraAccordionFactors[insightTopic]).quotes.map(quote => `<p class="sheet-row">“${quote}”</p>`).join(''));
+  if (details === 'campaign-rules') show('豆包混资活动规则', '<p>商家出资 1%–5%，平台出资 1%–10%。活动具体规则以电脑端抖店活动页面为准。</p><button class="sheet-primary" data-details="campaign-enroll">查看电脑端报名指引</button>');
+  if (details === 'campaign-enroll') show('电脑端报名指引', '<ol><li>在电脑端打开抖店商家工作台。</li><li>进入「豆包运营专区」，找到豆包混资活动。</li><li>查看活动规则，选择符合要求的商品并报名。</li></ol>');
+  if (category !== undefined) { searchCategory = searchCategories[Number(category)]; searchPage = 0; renderSearch(); sheet.close(); }
+  if (product !== undefined) {
+    const { name, value, metric } = rankingItems()[Number(product)];
+    show('商品成交详情', `<p>${name}</p><p>${metric} <strong>${value}</strong></p>`);
+  }
+  if (search !== undefined) {
+    const potential = isPotentialSearch();
+    const { name, volume, sales } = searches[search];
+    show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${potential ? '发相似品' : '去发品'}</button>`);
+  }
+  if (publish !== undefined) show(isPotentialSearch() ? '发相似品' : '去发品', `<p>已选择热搜商品「${searches[publish].name}」。</p><p>此处为商品发布演示入口。</p>`);
+  if (metric !== undefined && button.closest('#metrics')) {
+    trend.open = true;
+    selectMetric(Number(metric));
+  }
+  else if (metric !== undefined) show(metrics[metric][0], `<p><strong>${metricText(Number(metric))}</strong></p><button class="sheet-primary" data-trend="${metric}">查看趋势</button>`);
+  if (trendIndex !== undefined) {
+    sheet.close();
+    const index = Number(trendIndex);
+    metricPage = pageForMetric(index);
+    renderMetrics();
+    trend.open = true;
+    selectMetric(index);
+    trend.scrollIntoView({ block: 'center' });
+  }
+  if (preview) show(preview, '<p>此入口用于展示抖店频道导航。</p>');
+  if (button.hasAttribute('data-current')) scrollContent.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function updateHeaderBackground() {
+  const opacity = Math.max(0, Math.min(1, scrollContent.scrollTop / 44));
+  channelHeader.style.setProperty('--header-white', opacity);
+}
+
+function applyPreviewPlan(group, button) {
+  const module = previewModules.find(item => item.dataset.previewModule === group.dataset.previewScope);
+  module.dataset.variant = button.dataset.previewPlan;
+  group.querySelectorAll('[data-preview-plan]').forEach(option => {
+    option.setAttribute('aria-pressed', option === button);
+  });
+  return module;
+}
+
+const previewPlanKey = scope => 'doubao.app-demo.preview-plan.' + scope;
+for (const group of document.querySelectorAll('[data-preview-scope]')) {
+  try {
+    const saved = localStorage.getItem(previewPlanKey(group.dataset.previewScope));
+    const selected = [...group.querySelectorAll('[data-preview-plan]')].find(button => button.dataset.previewPlan === saved);
+    if (selected) applyPreviewPlan(group, selected);
+  } catch {
+    // The preview can still switch plans if browser storage is unavailable.
+  }
+}
+
+previewButtons.forEach(button => button.addEventListener('click', () => {
+  const group = button.closest('[data-preview-scope]');
+  const metricStart = activeMetric ?? firstMetricOnPage(metricPage);
+  const module = applyPreviewPlan(group, button);
+  try {
+    localStorage.setItem(previewPlanKey(group.dataset.previewScope), module.dataset.variant);
+  } catch {
+    // Keep the selection active for the current visit.
+  }
+  if (module.dataset.previewModule === 'performance') {
+    metricPage = pageForMetric(metricStart);
+    renderMetrics();
+  }
+  if (module.dataset.previewModule === 'ranking') renderRanking();
+  if (module.dataset.previewModule === 'search') renderSearch();
+  if (module.dataset.previewModule === 'insights' && module.dataset.variant === 'two') centerInsightTopic();
+  drawTrend();
+}));
+
+scrollContent.addEventListener('scroll', updateHeaderBackground, { passive: true });
+updateHeaderBackground();
+
+for (const id of ['#period', '#store']) {
+  $(id).addEventListener('change', (event) => {
+    const select = event.currentTarget;
+    const label = select.closest('label')?.querySelector('.filter-value');
+    if (label) label.textContent = select.selectedOptions[0].textContent;
+    selectedPoint = null;
+    renderMetrics();
+    drawTrend();
+  });
+}
+trend.addEventListener('toggle', () => {
+  selectMetric(trend.open ? activeMetric ?? firstMetricOnPage(metricPage) : null);
+});
+canvas.addEventListener('pointerdown', event => {
+  const rect = canvas.getBoundingClientRect();
+  const last = cycle().samples.length - 1;
+  selectedPoint = Math.min(last, Math.max(0, Math.round(last * (event.clientX - rect.left) / rect.width)));
+  drawTrend();
+});
+canvas.addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const delta = event.key === 'ArrowLeft' ? -1 : 1;
+  selectedPoint = selectedPoint === null ? 0 : Math.max(0, Math.min(cycle().samples.length - 1, selectedPoint + delta));
+  drawTrend();
+});
+new ResizeObserver(drawTrend).observe(canvas);
+const rankingTrack = $('#products');
+let rankingDrag;
+let rankingDragged = false;
+rankingTrack.addEventListener('pointerdown', event => {
+  rankingDragged = false;
+  if (event.pointerType !== 'mouse' || event.button !== 0 ||
+      rankingTrack.scrollWidth <= rankingTrack.clientWidth) return;
+  rankingDrag = { id: event.pointerId, x: event.clientX, left: rankingTrack.scrollLeft };
+});
+rankingTrack.addEventListener('pointermove', event => {
+  if (rankingDrag?.id !== event.pointerId) return;
+  const distance = event.clientX - rankingDrag.x;
+  if (!rankingDragged && Math.abs(distance) < 6) return;
+  if (!rankingDragged) {
+    rankingDragged = true;
+    rankingTrack.classList.add('is-dragging');
+    rankingTrack.setPointerCapture(event.pointerId);
+  }
+  rankingTrack.scrollLeft = rankingDrag.left - distance;
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  window.addEventListener(type, event => {
+    if (rankingDrag?.id !== event.pointerId) return;
+    rankingDrag = undefined;
+    rankingTrack.classList.remove('is-dragging');
+  });
+}
+rankingTrack.addEventListener('dragstart', event => event.preventDefault());
+rankingTrack.addEventListener('click', event => {
+  if (!rankingDragged || event.detail === 0) return;
+  rankingDragged = false;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+
+renderMetrics();
+renderRanking();
+renderSearch();
+
+renderPurchaseInsights();
+renderInsightTopic(0);
+
+renderInsightAccordion();
