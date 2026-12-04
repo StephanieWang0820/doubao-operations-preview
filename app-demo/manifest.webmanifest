@@ -1,0 +1,10 @@
+{
+  "name": "豆包运营专区",
+  "short_name": "豆包运营",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6e9ef",
+  "theme_color": "#dae9ff"
+}
