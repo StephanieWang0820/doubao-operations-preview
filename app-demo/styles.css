@@ -126,7 +126,7 @@ body.is-immersive {
   content: "";
   position: absolute;
   inset: calc(100% - 36px) 0 auto;
-  height: 160px;
+  height: 180px;
   background: url("figma-assets/imgVector392346483.svg") center / 100% 100% no-repeat;
   pointer-events: none;
 }

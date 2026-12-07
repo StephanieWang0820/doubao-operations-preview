@@ -1,10 +1,10 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="375" height="160" viewBox="0 0 375 160" fill="none" xmlns="http://www.w3.org/2000/svg">
-<foreignObject x="-8" y="-8" width="391" height="176"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(4px);clip-path:url(#bgblur_0_0_1112_clip_path);height:100%;width:100%"></div></foreignObject><path id="Vector 392346483" data-figma-bg-blur-radius="8" d="M375 0C265.744 28.1104 100.668 20.0065 0 0V160H375V0Z" fill="url(#paint0_linear_0_1112)"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="375" height="180" viewBox="0 0 375 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="-8" y="-8" width="391" height="196"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(4px);clip-path:url(#bgblur_0_0_4_clip_path);height:100%;width:100%"></div></foreignObject><path id="Vector 392346483" data-figma-bg-blur-radius="8" d="M375 0C265.744 28.1104 100.668 20.0065 0 0V180H375V0Z" fill="url(#paint0_linear_0_4)"/>
 <defs>
-<clipPath id="bgblur_0_0_1112_clip_path" transform="translate(8 8)"><path d="M375 0C265.744 28.1104 100.668 20.0065 0 0V160H375V0Z"/>
-</clipPath><linearGradient id="paint0_linear_0_1112" x1="187.5" y1="0.574707" x2="187" y2="160" gradientUnits="userSpaceOnUse">
-<stop stop-color="white" stop-opacity="0.6"/>
-<stop offset="0.5" stop-color="white"/>
+<clipPath id="bgblur_0_0_4_clip_path" transform="translate(8 8)"><path d="M375 0C265.744 28.1104 100.668 20.0065 0 0V180H375V0Z"/>
+</clipPath><linearGradient id="paint0_linear_0_4" x1="187.5" y1="0.574707" x2="188" y2="180" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#F8F9FA"/>
+<stop offset="0.4" stop-color="white"/>
 <stop offset="1" stop-color="#F3F4F5"/>
 </linearGradient>
 </defs>
