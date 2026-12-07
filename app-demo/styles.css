@@ -138,17 +138,17 @@ body.is-immersive {
   .intro-messages { overflow: hidden; }
   .intro-messages p {
     grid-area: 1 / 1;
-    animation: intro-message-cycle 15s cubic-bezier(.4, 0, .2, 1) infinite;
+    animation: intro-message-cycle 24s cubic-bezier(.4, 0, .2, 1) infinite;
     animation-delay: -.8s;
   }
-  .intro-messages p:nth-child(2) { animation-delay: -10.8s; }
-  .intro-messages p:nth-child(3) { animation-delay: -5.8s; }
+  .intro-messages p:nth-child(2) { animation-delay: -16.8s; }
+  .intro-messages p:nth-child(3) { animation-delay: -8.8s; }
 
   @keyframes intro-message-cycle {
     0% { transform: translateY(calc(100% + 2px)); opacity: 0; }
-    5.3333%, 33.3333% { transform: translateY(0); opacity: 1; }
-    38.6667% { transform: translateY(calc(-100% - 2px)); opacity: 0; }
-    38.8%, 100% { transform: translateY(calc(100% + 2px)); opacity: 0; }
+    3.3333%, 33.3333% { transform: translateY(0); opacity: 1; }
+    36.6667% { transform: translateY(calc(-100% - 2px)); opacity: 0; }
+    36.8%, 100% { transform: translateY(calc(100% + 2px)); opacity: 0; }
   }
 }
 .sections { position: relative; display: grid; gap: 8px; margin: 0 8px; }
