@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 2147239116">
+<path id="Intersect" d="M6.6123 2.9126C6.73592 3.39329 6.80371 3.9001 6.80371 4.42432C6.80351 7.48515 4.54823 9.96622 1.76562 9.96631C1.71961 9.96631 1.67365 9.96375 1.62793 9.9624C2.49547 8.78584 3.03018 7.19059 3.03027 5.43213C3.03027 4.53907 2.89158 3.68823 2.64258 2.9126H6.6123Z" fill="url(#paint0_linear_0_178)"/>
+<path id="Polygon 100" d="M4.33437 0.451268C4.57617 0.159368 5.02383 0.159367 5.26563 0.451267L8.77961 4.6933C9.10611 5.08744 8.82579 5.68366 8.31398 5.68366H1.28602C0.774212 5.68366 0.493891 5.08744 0.820388 4.6933L4.33437 0.451268Z" fill="#FF6F00"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_178" x1="4.00301" y1="6.51694" x2="4.00301" y2="10.0169" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF6F00"/>
+<stop offset="1" stop-color="#FF6F00" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

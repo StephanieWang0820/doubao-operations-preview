@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 2147240895" clip-path="url(#clip0_0_4)">
+<g id="Ellipse 65692784" filter="url(#filter0_f_0_4)">
+<ellipse cx="8" cy="10.8571" rx="8.22856" ry="5.14285" fill="url(#paint0_radial_0_4)" fill-opacity="0.2"/>
+</g>
+<path id="Rectangle 2131356993 (Stroke)" d="M13.6571 6.25024H3.37143C3.20101 6.25024 3.06306 6.11229 3.06306 5.94187V5.42758C3.06306 5.25716 3.20101 5.11921 3.37143 5.11921H13.6571C13.8276 5.11921 13.9655 5.25716 13.9655 5.42758V5.94187C13.9655 6.11229 13.8276 6.25024 13.6571 6.25024Z" fill="#111111" stroke-width="0.2" stroke="#111111"/>
+<path id="Rectangle 2131356998 (Stroke)" d="M12.6286 10.3645H2.34286C2.17244 10.3645 2.03449 10.2265 2.03449 10.0561V9.54184C2.03449 9.37142 2.17244 9.23347 2.34286 9.23347H12.6286C12.799 9.23347 12.9369 9.37142 12.9369 9.54184V10.0561C12.9369 10.2265 12.799 10.3645 12.6286 10.3645Z" fill="#111111" stroke-width="0.2" stroke="#111111"/>
+<path id="Rectangle 2131356996 (Stroke)" d="M11.4703 2.47758L9.56717 13.2706C9.53758 13.4385 9.37777 13.5504 9.20994 13.5208L8.70347 13.4315C8.53564 13.4019 8.42373 13.2421 8.45333 13.0742L10.3564 2.28118C10.3861 2.11344 10.5459 2.00146 10.7137 2.03105L11.2201 2.12035C11.3879 2.14993 11.4998 2.30981 11.4703 2.47758Z" fill="#111111" stroke-width="0.2" stroke="#111111"/>
+<path id="Rectangle 2131356997 (Stroke)" d="M7.19527 2.56596L5.29216 13.359C5.26257 13.5269 5.10276 13.6388 4.93493 13.6092L4.42846 13.5199C4.26063 13.4903 4.14873 13.3305 4.17832 13.1626L6.08143 2.36956C6.11109 2.20182 6.27088 2.08984 6.43866 2.11942L6.94514 2.20873C7.11291 2.23831 7.22477 2.39819 7.19527 2.56596Z" fill="#111111" stroke-width="0.2" stroke="#111111"/>
+</g>
+<defs>
+<filter id="filter0_f_0_4" x="-3.93141" y="2.01144" width="23.8628" height="17.6914" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1.85143" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<radialGradient id="paint0_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(8 10.8571) rotate(90) scale(5.14285 8.22856)">
+<stop offset="0.418269" stop-color="#FF7300"/>
+<stop offset="1" stop-color="#F9D283" stop-opacity="0"/>
+</radialGradient>
+<clipPath id="clip0_0_4">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

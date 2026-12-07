@@ -138,29 +138,38 @@ function renderRanking() {
 }
 
 const searchVariant = () => $('[data-preview-module="search"]').dataset.variant ?? 'one';
-const searchPublishLabel = () => searchVariant() === 'three' ? '去发品' : '发布商品';
+const searchPublishLabel = () => searchVariant() === 'one' ? '发布商品' : '去发品';
 
 function renderSearch(page = searchPage, target = $('#hot-search')) {
   const matching = searches.map((item, index) => ({ ...item, index }))
     .filter(item => searchCategory === '全部类目' || item.category === searchCategory);
   const start = page * searchesPerPage;
   const variant = searchVariant();
-  const potential = variant === 'one';
-  if (target.id === 'hot-search') $('#search-title').textContent = potential ? '发布豆包潜力品' : '发豆包热搜商品';
+  const featured = variant === 'two';
+  const titleIcon = featured ? 'search-potential-topic.svg?v=2647' : 'search-topic-icon.svg';
+  const riseIcon = featured ? 'search-potential-rise.svg' : 'potential-rise.svg';
+  const publishLabel = searchPublishLabel();
+  if (target.id === 'hot-search') {
+    $('#search-title').textContent = variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
+    $('#search-more-chevron').src = 'figma-assets/' + (featured ? 'search-potential-chevron.svg' : 'imgFrame2147239409.svg');
+  }
   target.innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
-    const changeBadge = `<span class="potential-change">${image('potential-rise.svg')}${change}</span>`;
+    const changeBadge = `<span class="potential-change">${image(riseIcon)}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
-    if (potential || variant === 'two') return `<article class="potential-card">
+    const thumbnail = featured && i < 2
+      ? image('search-potential-fridge.png') + (i === 1 ? image('search-potential-ac.png') : '')
+      : image(photo);
+    if (variant !== 'three') return `<article class="potential-card">
       <div class="potential-copy">
-        <button class="hot-title" data-search="${i}">${image('search-topic-icon.svg')}<span>${name}</span></button>
+        <button class="hot-title" data-search="${i}">${image(titleIcon)}<span>${name}</span></button>
         <dl>
           <div><dt>搜索次数</dt><dd>${volume}</dd></div>
           <div><dt>成交金额</dt><dd>${sales} ${changeBadge}</dd></div>
         </dl>
       </div>
       <div class="potential-action">
-        <div class="potential-thumbs" aria-hidden="true">${image(photo)}</div>
-        <button data-publish="${i}" aria-label="发布商品：${name}">发布商品</button>
+        <div class="potential-thumbs" aria-hidden="true">${thumbnail}</div>
+        <button data-publish="${i}" aria-label="${publishLabel}：${name}">${publishLabel}</button>
       </div>
     </article>`;
     return `<article class="hot-card"><button class="hot-title" data-search="${i}">${image('search-topic-icon.svg')}<span>${name}</span></button><div class="hot-main"><span class="hot-thumb">${image('imgImage.png')}${image(photo)}</span><div class="hot-copy"><span>商品成交金额</span><b>${sales}</b>${i >= searchesPerPage ? changeBadge : ''}</div></div><div class="hot-bottom"><span>${searchLabel}</span><button data-publish="${i}" aria-label="${name}去发品">去发品</button></div></article>`;
@@ -435,20 +444,27 @@ function renderInsightTopic(index) {
   centerInsightTopic(true);
 }
 
+const insightOpeningQuotes = ['法式冰箱和十字开门冰箱哪个更值得推荐', '三门冰箱和两门冰箱选哪种更好'];
+function insightVoiceQuotes(topic) {
+  const { quotes } = insightFactors[topic];
+  return topic === '开门方式' || topic === '品牌' ? [...insightOpeningQuotes, ...quotes] : quotes;
+}
+
 function renderPurchaseInsights() {
   $('.insight-topic-track').innerHTML = insightFilterTopics.map((topic, index) =>
     `<button type="button" data-insight-filter="${index}" aria-pressed="false"><span>${topic}</span><small>${insightFactors[topic].type}</small></button>`
   ).join('');
   $('#insight-track').innerHTML = insightTopics.map(topic => {
-    const { type, quotes } = insightFactors[topic];
+    const { type } = insightFactors[topic];
+    const quotes = insightVoiceQuotes(topic);
     return `
     <article class="insight-card">
       <header class="insight-card-heading"><h3>${topic}</h3><span>${type}</span></header>
-      <div class="insight-divider" aria-hidden="true">${image('insight-v1-open.svg')}${image('insight-v1-rule.svg')}</div>
+      <div class="insight-divider" aria-hidden="true">${image('insight-plan-one-quote.svg')}${image('insight-plan-one-divider.svg')}</div>
       <div class="insight-voices">
         ${quotes.slice(0, 2).map(quote => `<p>“${quote}”</p>`).join('')}
-        <span class="insight-card-closequote" aria-hidden="true">${image('insight-v1-close.svg')}</span>
-        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声">更多原声<span class="action-chevron" aria-hidden="true">${image('insight-v1-arrow.svg')}</span></button>
+        <span class="insight-card-closequote" aria-hidden="true">${image('insight-plan-one-close.svg')}</span>
+        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声">更多原声<span class="action-chevron" aria-hidden="true">${image('insight-plan-one-chevron.svg')}</span></button>
       </div>
     </article>`;
   }).join('');
@@ -757,7 +773,7 @@ document.addEventListener('click', event => {
   if (details === 'ranking') show($('#ranking-title').textContent, rankingItems().map(({ name, value }, i) => `<button class="sheet-row" data-product="${i}"><span>${i + 1}. ${name}</span><strong>${value}</strong></button>`).join(''));
   if (details === 'operation-tips') {
     const tips = [...document.querySelectorAll('.operation-tip h3')];
-    show('了解豆包经营技巧', tips.map(tip => `<p class="sheet-row">${tip.textContent}</p>`).join(''));
+    show($('#operation-tips-title').textContent, tips.map(tip => `<p class="sheet-row">${tip.textContent}</p>`).join(''));
   }
   if (details === 'categories') show('更多类目', searchCategories.map((name, i) => `<button class="sheet-row" data-category="${i}">${name}</button>`).join(''));
   if (button.hasAttribute('data-insight-filter')) renderInsightTopic(Number(button.dataset.insightFilter));
@@ -766,7 +782,8 @@ document.addEventListener('click', event => {
   if (details === 'insight-edit') show('完善商品信息', '<p>类目：电器/大家电/冰箱</p><p>建议在商品属性或详情中补充开门方式和品牌信息。</p><p>此处为商品编辑演示入口。</p>');
   const insightTopic = button.dataset.insightTopic ??
     insightAccordionPages[insightPage][Number(button.dataset.insightAccordionTopic)];
-  if (insightTopic) show(insightTopic + ' · 用户原声', (insightFactors[insightTopic] ?? extraAccordionFactors[insightTopic]).quotes.map(quote => `<p class="sheet-row">“${quote}”</p>`).join(''));
+  if (insightTopic) show(insightTopic + ' · 用户原声', (button.hasAttribute('data-insight-topic') ? insightVoiceQuotes(insightTopic) : (insightFactors[insightTopic] ?? extraAccordionFactors[insightTopic]).quotes).map(quote => `<p class="sheet-row">“${quote}”</p>`).join(''));
+  if (details === 'campaign-guide') show('豆包混资活动攻略', '<img class="campaign-guide-cover" src="figma-assets/tips-mixed-funding.png?v=2638" alt="报豆包混资活动 得平台补贴"><button class="sheet-primary" data-details="campaign-rules">查看活动规则</button>');
   if (details === 'campaign-rules') show('豆包混资活动规则', '<p>商家出资 1%–5%，平台出资 1%–10%。活动具体规则以电脑端抖店活动页面为准。</p><button class="sheet-primary" data-details="campaign-enroll">查看电脑端报名指引</button>');
   if (details === 'campaign-enroll') show('电脑端报名指引', '<ol><li>在电脑端打开抖店商家工作台。</li><li>进入「豆包运营专区」，找到豆包混资活动。</li><li>查看活动规则，选择符合要求的商品并报名。</li></ol>');
   if (category !== undefined) { searchCategory = searchCategories[Number(category)]; searchPage = 0; renderSearch(); sheet.close(); }

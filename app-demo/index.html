@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=insight-native-touch">
-  <script src="demo.js?v=insight-native-touch" defer></script>
+  <link rel="stylesheet" href="styles.css?v=insight-plan-one-74829">
+  <script src="demo.js?v=insight-plan-one-74829" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -111,14 +111,25 @@
         <div id="products" class="products"></div>
       </section>
       <section class="card" data-preview-module="search" data-variant="two" aria-labelledby="search-title">
-        <div class="heading"><h2 id="search-title">发豆包热搜商品</h2><button class="more" data-details="categories">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
+        <div class="heading"><h2 id="search-title">发布豆包潜力品</h2><button class="more" data-details="categories">更多<span class="action-chevron" aria-hidden="true"><img id="search-more-chevron" src="figma-assets/search-potential-chevron.svg" alt=""></span></button></div>
         <div class="carousel-motion"><div id="hot-search" class="hot-search"></div></div>
         <div id="search-pages" class="pager" aria-label="热搜分页"></div>
       </section>
       <section class="card purchase-insights" id="purchase-insights" data-preview-module="insights" aria-labelledby="purchase-insights-title" data-node-id="2549:21129">
         <div class="insight-heading">
           <h2 id="purchase-insights-title">用户购前关注信息</h2>
-          <button class="insight-category" data-details="insight-category">冰箱<img src="figma-assets/intent-drop.svg" alt=""></button>
+          <button class="insight-category" data-details="insight-category">冰箱<img class="insight-drop-default" src="figma-assets/intent-drop.svg" alt=""><img class="insight-drop-plan-one" src="figma-assets/insight-plan-one-drop.svg" alt=""></button>
+        </div>
+        <div class="insight-intro insight-intro-plan-one" data-node-id="2597:74853">
+          <div class="insight-illustration" aria-hidden="true">
+            <img src="figma-assets/insight-plan-one-fridge.png" alt="">
+            <img src="figma-assets/insight-plan-one-ring.png" alt="">
+          </div>
+          <div class="insight-intro-copy">
+            <h3>看原声完善冰箱商品信息</h3>
+            <p>豆包帮你更精准匹配高潜用户</p>
+          </div>
+          <button type="button" class="insight-edit" data-details="insight-edit">去完善</button>
         </div>
         <div class="insight-intro">
           <div class="insight-illustration" aria-hidden="true">
@@ -143,7 +154,21 @@
         </div>
         <button class="insight-edit" data-details="insight-edit">去完善商品信息</button>
       </section>
-      <section class="campaign" id="campaign" data-preview-module="campaign" aria-label="豆包混资活动" data-node-id="2536:5096">
+      <section class="campaign" id="campaign" data-preview-module="campaign" aria-label="豆包混资活动">
+        <div class="campaign-guide" data-node-id="2638:19781">
+          <div class="heading">
+            <h2>给豆包设置专属优惠</h2>
+            <button class="more" type="button" data-details="campaign-guide">攻略<span class="action-chevron"><img src="figma-assets/campaign-guide-chevron.svg" alt=""></span></button>
+          </div>
+          <div class="campaign-guide-row">
+            <img class="campaign-guide-picture" src="figma-assets/campaign-guide-tile.png?v=192" alt="" width="64" height="64">
+            <div class="campaign-guide-copy">
+              <h3>报名混资活动得补贴</h3>
+              <p>商品平均成交金额预计<img src="figma-assets/campaign-guide-rise.svg" alt="提升"><strong>15.1%</strong></p>
+            </div>
+            <button class="campaign-guide-enroll" type="button" data-details="campaign-enroll">去报名</button>
+          </div>
+        </div>
         <h2 class="campaign-title campaign-original">
           <span>报名豆包混资活动, 预估品均成交</span>
           <strong class="campaign-uplift"><img src="figma-assets/campaign-rise.svg" alt="预计提升">15.1%</strong>
@@ -152,41 +177,29 @@
           <p>平台补贴最高出资约为商家2倍</p>
           <button class="campaign-enroll" data-details="campaign-enroll">去电脑端报名<span class="action-chevron" aria-hidden="true"><img src="figma-assets/campaign-chevron.svg" alt=""></span></button>
         </div>
-        <div class="campaign-two-heading">
-          <div class="campaign-two-copy">
-            <h2 class="campaign-title"><span>报名豆包混资活动成交</span><strong class="campaign-uplift"><img src="figma-assets/campaign-two-rise.svg" alt="提升">15.1%</strong></h2>
-            <p>给豆包设置专属优惠，快速提转化</p>
-          </div>
-          <button class="campaign-enroll" data-details="campaign-enroll">去电脑端报名</button>
-        </div>
-        <div class="campaign-two-benefits">
-          <div><p><img src="figma-assets/campaign-two-check.svg" alt="">平台补贴</p><span>最高出资为商家2倍</span></div>
-          <img src="figma-assets/campaign-two-divider.svg" alt="">
-          <div><p><img src="figma-assets/campaign-two-check.svg" alt="">高效提转化</p><span>豆包渠道专属价</span></div>
-        </div>
-        <button class="campaign-rules" aria-label="混资活动规则" data-details="campaign-rules">规则</button>
+        <button class="campaign-rules campaign-original" aria-label="混资活动规则" data-details="campaign-rules">规则</button>
         <img class="campaign-coupon campaign-original" src="figma-assets/campaign-coupon.svg" alt="">
       </section>
-      <section class="card operation-tips" aria-labelledby="operation-tips-title" data-node-id="2597:75443">
+      <section class="card operation-tips" aria-labelledby="operation-tips-title" data-node-id="2638:19387">
         <div class="heading">
-          <h2 id="operation-tips-title">了解豆包经营技巧</h2>
-          <button class="more" type="button" data-details="operation-tips">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button>
+          <h2 id="operation-tips-title">豆包经营技巧</h2>
+          <button class="more" type="button" data-details="operation-tips">更多<img src="figma-assets/tips-chevron.svg" alt=""></button>
         </div>
         <div class="operation-tips-track" tabindex="0" role="region" aria-label="豆包经营教程">
           <article class="operation-tip">
-            <img class="operation-tip-cover" src="figma-assets/tips-doubao-launch.png" alt="豆包运营篇">
-            <h3>抢先布局豆包运营专区</h3>
-            <p class="operation-tip-meta"><img src="figma-assets/tips-popular.svg" alt=""><span>9976人看过</span><span>4.9分</span></p>
+            <img class="operation-tip-cover" src="figma-assets/tips-ai-shopping.png?v=2638" alt="手把手教你抓住 AI购物新机会">
+            <h3>AI购物下的经营新机会</h3>
+            <p class="operation-tip-meta"><img src="figma-assets/tips-popular.svg?v=2638" alt=""><span>18196人看过</span><span>4.9分</span></p>
           </article>
           <article class="operation-tip">
-            <img class="operation-tip-cover" src="figma-assets/tips-ai-shopping.png" alt="手把手教你抓住 AI购物新机会">
-            <h3>跟着豆包用户购前咨询</h3>
+            <img class="operation-tip-cover" src="figma-assets/tips-mixed-funding.png?v=2638" alt="报豆包混资活动 得平台补贴">
+            <h3>豆包混资活动得补贴</h3>
             <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
           </article>
           <article class="operation-tip">
-            <img class="operation-tip-cover" src="figma-assets/tips-channel-operations.png" alt="豆包运营篇 · 豆包渠道运营方法论">
-            <h3>豆包渠道运营方法论</h3>
-            <p class="operation-tip-meta"><span>18196人看过</span><span>4.9分</span></p>
+            <img class="operation-tip-cover" src="figma-assets/tips-doubao-launch.png?v=smaller-store" alt="抢先布局豆包运营专区">
+            <h3>抢先布局豆包运营专区</h3>
+            <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
           </article>
         </div>
       </section>
