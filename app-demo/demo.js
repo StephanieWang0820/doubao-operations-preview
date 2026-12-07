@@ -45,16 +45,17 @@ const searches = [
   { name: '新风静音家用空调', photo: '../assets/search-ac.png', category: '空调', volume: '2万–4万', sales: '¥1.5万–¥3万', change: '2.8%' }
 ];
 const searchesPerPage = 2;
-const searchCategories = ['全部类目', ...new Set(searches.map(item => item.category))];
 const multipliers = { all: 1, self: .68, other: .32 };
 const cycles = {
   1: { weight: .17, axis: ['11/29'], samples: [1] },
   7: { weight: 1, axis: ['11/23','11/24','11/25','11/26','11/27','11/28','11/29'], samples: [.12,.14,.10,.17,.13,.15,.19] },
-  30: { weight: 4.2, axis: ['10/31','11/05','11/10','11/15','11/20','11/25','11/29'], samples: [.10,.13,.12,.15,.14,.17,.19] }
+  30: { weight: 4.2, axis: ['10/31','11/05','11/10','11/15','11/20','11/25','11/29'], samples: [.10,.13,.12,.15,.14,.17,.19] },
+  'year-end': { weight: 3.6, axis: ['12/01','12/02','12/03','12/04','12/05','12/06','12/07'], samples: [.11,.12,.13,.14,.16,.16,.18] },
+  'double-11': { weight: 4.8, axis: ['11/05','11/06','11/07','11/08','11/09','11/10','11/11'], samples: [.10,.11,.12,.13,.14,.17,.23] },
+  'mid-autumn': { weight: 2.1, axis: ['09/21','09/22','09/23','09/24','09/25','09/26','09/27'], samples: [.10,.11,.12,.16,.21,.17,.13] }
 };
 let metricPage = 0;
 let searchPage = 0;
-let searchCategory = searchCategories[0];
 let selectedPoint = null;
 let activeMetric = null;
 const sheet = $('#sheet');
@@ -141,8 +142,7 @@ const searchVariant = () => $('[data-preview-module="search"]').dataset.variant 
 const searchPublishLabel = () => searchVariant() === 'one' ? '发布商品' : '去发品';
 
 function renderSearch(page = searchPage, target = $('#hot-search')) {
-  const matching = searches.map((item, index) => ({ ...item, index }))
-    .filter(item => searchCategory === '全部类目' || item.category === searchCategory);
+  const matching = searches.map((item, index) => ({ ...item, index }));
   const start = page * searchesPerPage;
   const variant = searchVariant();
   const featured = variant === 'two';
@@ -150,15 +150,13 @@ function renderSearch(page = searchPage, target = $('#hot-search')) {
   const riseIcon = featured ? 'search-potential-rise.svg' : 'potential-rise.svg';
   const publishLabel = searchPublishLabel();
   if (target.id === 'hot-search') {
-    $('#search-title').textContent = variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
+    $('#search-title').textContent = featured ? '卖什么？发现豆包新商机' : variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
     $('#search-more-chevron').src = 'figma-assets/' + (featured ? 'search-potential-chevron.svg' : 'imgFrame2147239409.svg');
   }
   target.innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
     const changeBadge = `<span class="potential-change">${image(riseIcon)}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
-    const thumbnail = featured && i < 2
-      ? image('search-potential-fridge.png') + (i === 1 ? image('search-potential-ac.png') : '')
-      : image(photo);
+    const thumbnail = featured ? ['search-potential-fridge.png', 'search-potential-ac.png'][i] ?? photo : photo;
     if (variant !== 'three') return `<article class="potential-card">
       <div class="potential-copy">
         <button class="hot-title" data-search="${i}">${image(titleIcon)}<span>${name}</span></button>
@@ -168,7 +166,7 @@ function renderSearch(page = searchPage, target = $('#hot-search')) {
         </dl>
       </div>
       <div class="potential-action">
-        <div class="potential-thumbs" aria-hidden="true">${thumbnail}</div>
+        <div class="potential-thumbs" aria-hidden="true">${image(thumbnail)}</div>
         <button data-publish="${i}" aria-label="${publishLabel}：${name}">${publishLabel}</button>
       </div>
     </article>`;
@@ -450,6 +448,29 @@ function insightVoiceQuotes(topic) {
   return topic === '开门方式' || topic === '品牌' ? [...insightOpeningQuotes, ...quotes] : quotes;
 }
 
+const extraDoorVoices = [
+  '冰箱右边紧贴墙，门打开 90 度能把抽屉拉出来吗？',
+  '厨房过道只有 80 厘米，法式四门打开会挡路吗？',
+  '家里经常囤大盒冻货，对开门和十字四门哪个更方便？',
+  '想买嵌入式冰箱，左右各要留多少空间才能开门？',
+  '冰箱门能换方向吗？我家橱柜装好后只能往左开。',
+  '父母平时拿冷冻食品多，下拉抽屉和对开门哪个省力？',
+  '法式冰箱的冷冻室要弯腰拿东西吗？最上层能放什么？'
+];
+
+function showInsightVoices(topic) {
+  const { type, quotes } = insightFactors[topic];
+  const opening = topic === '开门方式' ? insightOpeningQuotes : [];
+  const additional = topic === '开门方式' ? extraDoorVoices : [];
+  const importance = type === '决策信息' ? '核心决策' : '参考';
+  show('用户原声', `
+    <div class="insight-voice-sheet">
+      <p><strong>${topic}</strong> 是影响用户购买冰箱的 <strong>${importance}</strong> 信息</p>
+      <ul>${[...opening, ...quotes, ...additional].map((quote, index) => `
+        <li>${image(index === 0 ? 'voices-first.svg' : 'voices-comment.svg')}<span>“${quote}”</span></li>`).join('')}</ul>
+    </div>`, 'voices');
+}
+
 function renderPurchaseInsights() {
   $('.insight-topic-track').innerHTML = insightFilterTopics.map((topic, index) =>
     `<button type="button" data-insight-filter="${index}" aria-pressed="false"><span>${topic}</span><small>${insightFactors[topic].type}</small></button>`
@@ -565,13 +586,29 @@ enableTrackDrag(insightTrack, {
   }
 });
 
-function show(title, content) {
+function show(title, content, filter = '') {
+  sheet.dataset.metricFilter = filter;
   $('#sheet-title').textContent = title;
   $('#sheet-body').innerHTML = content;
   if (!sheet.open) sheet.showModal();
   sheet.scrollTop = 0;
   sheet.querySelector('button[aria-label="关闭"]').focus();
 }
+
+function isMetricFilterBackdrop(event) {
+  if (!sheet.open || !sheet.dataset.metricFilter || event.target !== sheet) return false;
+  const { left, right, top, bottom } = sheet.getBoundingClientRect();
+  return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+}
+
+let pressedFilterBackdrop = false;
+sheet.addEventListener('pointerdown', event => {
+  pressedFilterBackdrop = isMetricFilterBackdrop(event);
+});
+sheet.addEventListener('click', event => {
+  if (pressedFilterBackdrop && isMetricFilterBackdrop(event)) sheet.close();
+  pressedFilterBackdrop = false;
+});
 
 const carouselTransitions = new WeakMap();
 
@@ -762,12 +799,222 @@ for (const [group, track] of [['metric', '#metrics'], ['search', '#hot-search'],
   viewport.addEventListener('dragstart', event => event.preventDefault());
 }
 
+const opportunityPage = $('#opportunity-page');
+const opportunityBack = $('#opportunity-back');
+let opportunityCategory = '';
+let opportunityPeriod = '7';
+const opportunityItems = [
+  { name: searches[0].name, category: '冰箱', photo: 'fridge' },
+  { name: searches[1].name, category: '空调', photo: 'ac' },
+  { name: '变频静音洗烘一体洗衣机', category: '洗衣机', photo: 'washer' },
+  { name: '恒温零冷水燃气热水器', category: '热水器', photo: 'heater' }
+];
+const publishPage = $('#publish-page');
+const opportunityBackground = [...$('#app-preview').children].filter(node => node !== opportunityPage && node !== publishPage);
+let opportunityTrigger;
+let opportunityTransition;
+
+function renderOpportunityResults() {
+  const category = opportunityCategory;
+  const { weight } = cycles[opportunityPeriod];
+  const amount = value => (value * weight).toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  const volume = `${amount(5)}万-${amount(7.5)}万`;
+  const sales = `¥${amount(5)}万-¥${amount(7.5)}万`;
+  const rows = [0, 1, 2, 3, 1, 2, 3].filter(index =>
+    !category || category === '全部类目' || opportunityItems[index].category === category
+  );
+  $('#opportunity-results').innerHTML = rows.map(index => {
+    const { name, photo } = opportunityItems[index];
+    return `<article class="potential-card">
+      <div class="potential-copy">
+        <h3 class="hot-title">${image('opportunity-topic.svg')}<span>${name}</span></h3>
+        <dl>
+          <div><dt>搜索次数</dt><dd>${volume}</dd></div>
+          <div><dt>成交金额</dt><dd>${sales} <span class="potential-change">${image('opportunity-rise.svg')}7.1%</span></dd></div>
+        </dl>
+      </div>
+      <div class="potential-action">
+        <div class="potential-thumbs" aria-hidden="true">${image(`opportunity-${photo}.png`)}</div>
+        <button type="button" data-opportunity-publish="${index}" aria-label="去发品：${name}">去发品</button>
+      </div>
+    </article>`;
+  }).join('') || '<p class="opportunity-empty">该类目暂无商机</p>';
+}
+
+function animatePageSlide(page, open) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const frames = [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }];
+  return page.animate(open ? frames : frames.reverse(), {
+    duration: 280, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'both'
+  });
+}
+
+async function moveOpportunityPage(open, trigger) {
+  if (open === !opportunityPage.hidden || opportunityTransition) return;
+  if (open) {
+    opportunityTrigger = trigger;
+    renderOpportunityResults();
+    opportunityPage.hidden = false;
+    opportunityPage.scrollTop = 0;
+    opportunityBackground.forEach(node => { node.inert = true; });
+    opportunityBack.focus({ preventScroll: true });
+  }
+  opportunityTransition = animatePageSlide(opportunityPage, open);
+  if (opportunityTransition) {
+    await opportunityTransition.finished;
+    opportunityTransition.cancel();
+    opportunityTransition = null;
+  }
+  if (!open) {
+    opportunityPage.hidden = true;
+    opportunityBackground.forEach(node => { node.inert = false; });
+    opportunityTrigger?.focus({ preventScroll: true });
+  }
+}
+
+let publishTrigger;
+let publishBackground = [];
+let publishTransition;
+
+// Product names and thumbnails from the desktop Demo.
+const managementProducts = {
+  空调: ['search-ac.png', '自清洁壁挂式空调', '新一级能效变频空调'],
+  洗衣机: ['search-washer.png', '变频静音洗烘一体洗衣机', '滚筒洗烘一体洗衣机'],
+  热水器: ['search-waterheater.png', '恒温零冷水燃气热水器', '一级能效燃气热水器'],
+  电热水器: ['pending-product-waterheater.png', '海尔BK5PLUS速热80L储水式电热水器正品【家用一级能效】'],
+  电视: ['ranking-haier-tv.png', '海尔小红花品质款电视55H5D', '海尔小红花品质款电视85H5D']
+};
+
+function renderManagementPreview() {
+  $('#management-search').textContent = insightCategory;
+  const [photo, ...names] = managementProducts[insightCategory] ?? [];
+  const items = insightCategory === '冰箱'
+    ? rankingItems().slice(0, 2)
+    : names.map(name => ({ name, photo: '../assets/' + photo }));
+  $('#management-count').textContent = '售卖中 ' + items.length;
+  const prices = insightCategory === '冰箱' ? ['¥2,999', '¥4,599'] : [];
+  const products = $('#management-products');
+  products.className = 'management-products count-' + items.length;
+  products.innerHTML = items.map(({ name, photo }, index) => `
+    <div class="management-product">
+      <img src="${photo}" alt="">
+      <span class="management-product-name">${name}</span>
+      ${prices[index] ? `<span class="management-product-price">${prices[index]}</span>` : ''}
+    </div>`).join('') || '<p>暂无该类目的示例商品</p>';
+}
+
+async function movePublishPage(open, trigger) {
+  if (open === !publishPage.hidden || publishTransition) return;
+  if (open) {
+    publishTrigger = trigger;
+    const managing = trigger.dataset.details === 'insight-edit';
+    const [publishPreview, managementPreview] = publishPage.children;
+    publishPreview.hidden = managing;
+    managementPreview.hidden = !managing;
+    publishPage.setAttribute('aria-label', managing ? '商品管理预览' : '商品发布预览');
+    if (managing) renderManagementPreview();
+    if (sheet.open) sheet.close();
+    publishBackground = [...publishPage.parentElement.children]
+      .filter(node => node !== publishPage && !node.hidden && !node.inert);
+    publishBackground.forEach(node => { node.inert = true; });
+    publishPage.hidden = false;
+    publishPage.scrollTop = 0;
+    publishPage.querySelector('.publish-preview:not([hidden]) .publish-back').focus({ preventScroll: true });
+  }
+  publishTransition = animatePageSlide(publishPage, open);
+  if (publishTransition) {
+    await publishTransition.finished;
+    publishTransition.cancel();
+    publishTransition = null;
+  }
+  if (!open) {
+    publishPage.hidden = true;
+    publishBackground.forEach(node => { node.inert = false; });
+    publishTrigger?.focus({ preventScroll: true });
+  }
+}
+
+publishPage.querySelectorAll('button').forEach(button => {
+  button.addEventListener('click', () => movePublishPage(false));
+});
+
+opportunityBack.addEventListener('click', () => moveOpportunityPage(false));
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || sheet.open) return;
+  if (!publishPage.hidden) movePublishPage(false);
+  else if (!opportunityPage.hidden) moveOpportunityPage(false);
+});
+
+const insightCategories = ['热水器', '洗衣机', '冰箱', '空调', '燃气灶', '洗碗机', '油烟机', '电视', '电热水器', '三级类目J', '三级类目K'];
+let insightCategory = '冰箱';
+let recentInsightCategories = ['冰箱', '空调', '洗衣机'];
+let categoryPickerTrigger;
+let metricFilterTrigger;
+
+const isOpportunityCategoryPicker = () => categoryPickerTrigger?.dataset.details === 'opportunity-category';
+const pickerCategory = () => isOpportunityCategoryPicker() ? opportunityCategory || '冰箱' : insightCategory;
+
+function renderInsightCategoryChoices(query = '') {
+  const options = isOpportunityCategoryPicker() ? ['全部类目', ...insightCategories] : insightCategories;
+  const selected = pickerCategory();
+  const matches = options.filter(name => name.toLowerCase().includes(query.trim().toLowerCase()));
+  $('#insight-category-options').innerHTML = matches.map(name => `
+    <button type="button" data-insight-category-value="${name}" aria-pressed="${name === selected}">
+      <span>${name}</span>${name === selected ? image('store-filter-check.svg') : ''}
+    </button>`).join('') || '<p>未找到匹配的类目</p>';
+}
+
+function openInsightCategoryPicker(trigger) {
+  categoryPickerTrigger = trigger;
+  const recent = recentInsightCategories.length ? `
+    <div class="category-recent">
+      <div><strong>最近使用</strong><button data-details="clear-insight-recents" aria-label="清除最近使用">${image('insight-category-trash.svg?v=trash-can')}</button></div>
+      <div class="category-recent-items">${recentInsightCategories.map(name => `<button type="button" data-insight-category-value="${name}">家电&gt;大家电&gt;${name}</button>`).join('')}</div>
+    </div>` : '';
+  show('选择类目', `
+    <label class="category-search">${image('insight-category-search.svg')}<input type="search" id="insight-category-search" aria-label="搜索类目名称或关键词" placeholder="搜索类目名称/关键词"></label>
+    ${recent}
+    <div class="category-path"><span>家电</span>${image('insight-category-arrow.svg')}<span>大家电</span>${image('insight-category-arrow.svg')}<span>${pickerCategory()}</span></div>
+    <div id="insight-category-options" class="category-options"></div>`, 'category');
+  renderInsightCategoryChoices();
+  $('#insight-category-search').addEventListener('input', event => renderInsightCategoryChoices(event.target.value));
+}
+
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const { page, group, product, search, publish, metric, details, preview, trend: trendIndex, category } = button.dataset;
+  const { page, group, product, search, publish, metric, details, preview, trend: trendIndex } = button.dataset;
   if (page !== undefined && changeCarouselPage(group, Number(page))) {
     $('#' + group + '-pages').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
+  if (details === 'store-filter' || details === 'period-filter' || details === 'opportunity-period') {
+    metricFilterTrigger = button;
+    const filter = details === 'store-filter' ? 'store' : 'period';
+    const select = document.getElementById(filter);
+    const opportunity = details === 'opportunity-period';
+    const current = opportunity ? opportunityPeriod : select.value;
+    const options = [...select.options].filter(option => !opportunity || !option.dataset.shortLabel);
+    show(filter === 'store' ? '售卖类型筛选' : '时间筛选', options.map(option => `
+      <button type="button" class="sheet-row" data-filter-value="${option.value}" aria-pressed="${option.value === current}">
+        <span>${option.textContent}</span>${option.value === current ? image('store-filter-check.svg') : ''}
+      </button>`).join(''), opportunity ? 'opportunity-period' : filter);
+  }
+  if (button.hasAttribute('data-filter-value')) {
+    const filter = sheet.dataset.metricFilter;
+    const opportunity = filter === 'opportunity-period';
+    const select = document.getElementById(opportunity ? 'period' : filter);
+    const value = button.dataset.filterValue;
+    if (opportunity) {
+      opportunityPeriod = value;
+      const selected = [...select.options].find(option => option.value === value);
+      $('#opportunity-period-value').textContent = selected.dataset.shortLabel ?? selected.textContent;
+      renderOpportunityResults();
+    } else {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+    }
+    sheet.close();
+    metricFilterTrigger.focus({ preventScroll: true });
   }
   if (details === 'metrics') show('经营数据', metrics.map(([name], i) => `<button class="sheet-row" data-metric="${i}"><span>${name}</span><strong>${metricText(i)}</strong></button>`).join(''));
   if (details === 'ranking') show($('#ranking-title').textContent, rankingItems().map(({ name, value }, i) => `<button class="sheet-row" data-product="${i}"><span>${i + 1}. ${name}</span><strong>${value}</strong></button>`).join(''));
@@ -775,18 +1022,61 @@ document.addEventListener('click', event => {
     const tips = [...document.querySelectorAll('.operation-tip h3')];
     show($('#operation-tips-title').textContent, tips.map(tip => `<p class="sheet-row">${tip.textContent}</p>`).join(''));
   }
-  if (details === 'categories') show('更多类目', searchCategories.map((name, i) => `<button class="sheet-row" data-category="${i}">${name}</button>`).join(''));
+  if (details === 'opportunities') moveOpportunityPage(true, button);
+  if (button.hasAttribute('data-opportunity-publish')) movePublishPage(true, button);
   if (button.hasAttribute('data-insight-filter')) renderInsightTopic(Number(button.dataset.insightFilter));
-  if (details === 'insight-category') show('选择类目', '<button class="sheet-row" data-details="insight-select-fridge">电器/大家电/冰箱 <span>已选</span></button>');
-  if (details === 'insight-select-fridge') sheet.close();
-  if (details === 'insight-edit') show('完善商品信息', '<p>类目：电器/大家电/冰箱</p><p>建议在商品属性或详情中补充开门方式和品牌信息。</p><p>此处为商品编辑演示入口。</p>');
+  if (details === 'insight-category' || details === 'opportunity-category') openInsightCategoryPicker(button);
+  if (details === 'clear-insight-recents') {
+    recentInsightCategories = [];
+    button.closest('.category-recent').remove();
+    $('#insight-category-search').focus({ preventScroll: true });
+  }
+  if (button.hasAttribute('data-insight-category-value')) {
+    const nextCategory = button.dataset.insightCategoryValue;
+    if (nextCategory !== '全部类目') {
+      recentInsightCategories = [nextCategory, ...recentInsightCategories.filter(name => name !== nextCategory)].slice(0, 3);
+    }
+    if (isOpportunityCategoryPicker()) {
+      opportunityCategory = nextCategory;
+      $('#opportunity-category-value').textContent = nextCategory === '全部类目' ? nextCategory : `电器 / 大家电 / ${nextCategory}`;
+      renderOpportunityResults();
+    } else {
+      insightCategory = nextCategory;
+      $('#insight-category-value').textContent = insightCategory;
+      $('#insight-intro-category').textContent = insightCategory;
+    }
+    sheet.close();
+    categoryPickerTrigger.focus({ preventScroll: true });
+  }
+  if (details === 'insight-edit') movePublishPage(true, button);
   const insightTopic = button.dataset.insightTopic ??
     insightAccordionPages[insightPage][Number(button.dataset.insightAccordionTopic)];
-  if (insightTopic) show(insightTopic + ' · 用户原声', (button.hasAttribute('data-insight-topic') ? insightVoiceQuotes(insightTopic) : (insightFactors[insightTopic] ?? extraAccordionFactors[insightTopic]).quotes).map(quote => `<p class="sheet-row">“${quote}”</p>`).join(''));
+  if (button.hasAttribute('data-insight-topic')) showInsightVoices(insightTopic);
+  else if (insightTopic) show(insightTopic + ' · 用户原声', (insightFactors[insightTopic] ?? extraAccordionFactors[insightTopic]).quotes.map(quote => `<p class="sheet-row">“${quote}”</p>`).join(''));
   if (details === 'campaign-guide') show('豆包混资活动攻略', '<img class="campaign-guide-cover" src="figma-assets/tips-mixed-funding.png?v=2638" alt="报豆包混资活动 得平台补贴"><button class="sheet-primary" data-details="campaign-rules">查看活动规则</button>');
   if (details === 'campaign-rules') show('豆包混资活动规则', '<p>商家出资 1%–5%，平台出资 1%–10%。活动具体规则以电脑端抖店活动页面为准。</p><button class="sheet-primary" data-details="campaign-enroll">查看电脑端报名指引</button>');
+  if (details === 'campaign-enroll-options') show('去电脑端报名', `
+    <div class="campaign-enroll-options">
+      <p><strong>APP暂不支持，可选择以下方式前往</strong></p>
+      <ol>
+        <li>电脑已登录抖店：发送报名入口到电脑，在消息中打开报名页</li>
+        <li>电脑未登录抖店：扫码登录后，直接前往报名页</li>
+      </ol>
+      <div class="campaign-enroll-buttons">
+        <button type="button" data-details="campaign-enroll-send">发送报名入口到电脑</button>
+        <button type="button" data-details="campaign-enroll-scan">扫码登录并前往</button>
+      </div>
+      <p class="campaign-enroll-feedback" role="status" hidden></p>
+    </div>`, 'campaign-enroll');
+  if (details === 'campaign-enroll-send' || details === 'campaign-enroll-scan') {
+    const feedback = $('.campaign-enroll-feedback');
+    feedback.textContent = details === 'campaign-enroll-send'
+      ? '预览版无法发送消息。请在电脑端抖店打开「豆包运营专区」报名。'
+      : '请在电脑端打开抖店登录页，用手机扫描登录二维码。';
+    feedback.hidden = false;
+    feedback.scrollIntoView({ block: 'nearest' });
+  }
   if (details === 'campaign-enroll') show('电脑端报名指引', '<ol><li>在电脑端打开抖店商家工作台。</li><li>进入「豆包运营专区」，找到豆包混资活动。</li><li>查看活动规则，选择符合要求的商品并报名。</li></ol>');
-  if (category !== undefined) { searchCategory = searchCategories[Number(category)]; searchPage = 0; renderSearch(); sheet.close(); }
   if (product !== undefined) {
     const { name, value, metric } = rankingItems()[Number(product)];
     show('商品成交详情', `<p>${name}</p><p>${metric} <strong>${value}</strong></p>`);
@@ -795,7 +1085,7 @@ document.addEventListener('click', event => {
     const { name, volume, sales } = searches[search];
     show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${searchPublishLabel()}</button>`);
   }
-  if (publish !== undefined) show(searchPublishLabel(), `<p>已选择热搜商品「${searches[publish].name}」。</p><p>此处为商品发布演示入口。</p>`);
+  if (publish !== undefined) movePublishPage(true, button);
   if (metric !== undefined && button.closest('#metrics')) {
     trend.open = true;
     selectMetric(Number(metric));
@@ -872,8 +1162,9 @@ updateHeaderBackground();
 for (const id of ['#period', '#store']) {
   $(id).addEventListener('change', (event) => {
     const select = event.currentTarget;
-    const label = select.closest('label')?.querySelector('.filter-value');
-    if (label) label.textContent = select.selectedOptions[0].textContent;
+    const label = select.parentElement.querySelector('.filter-value');
+    const selected = select.selectedOptions[0];
+    if (label) label.textContent = selected.dataset.shortLabel ?? selected.textContent;
     selectedPoint = null;
     renderMetrics();
     drawTrend();

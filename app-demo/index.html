@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=card-radius-8">
-  <script src="demo.js?v=insight-shared-intro" defer></script>
+  <link rel="stylesheet" href="styles.css?v=management-image-preview">
+  <script src="demo.js?v=management-image-preview" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -68,9 +68,9 @@
     <section class="intro" data-preview-module="intro">
       <h1>把握AI购物机会 拓增量</h1>
       <div class="intro-messages">
-        <p>每天有大量用户在豆包主动发起购物咨询</p>
-        <p>深度解析用户需求智能匹配，拓展新增量</p>
-        <p>自动同步抖店在售商品，轻松开启新渠道</p>
+        <p>购物新场景：大量用户在豆包主动发起购物咨询</p>
+        <p>AI智能匹配：深度解析用户需求智能匹配，拓增量</p>
+        <p>低门槛运营：自动同步在售商品，轻松开启新渠道</p>
       </div>
     </section>
 
@@ -79,9 +79,20 @@
         <div class="heading">
           <h2 id="performance-title">经营数据</h2>
           <div class="filters">
-            <label><span class="sr-only">店铺范围</span><span class="filter-value" aria-hidden="true">全店</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span><select id="store"><option value="all">全店</option><option value="self">自营</option><option value="other">非自营</option></select></label>
+            <div class="store-filter">
+              <button type="button" id="store-filter-trigger" data-details="store-filter" aria-haspopup="dialog" aria-controls="sheet"><span class="sr-only">店铺范围</span><span class="filter-value">全店</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span></button>
+              <select id="store" hidden><option value="all">全店</option><option value="self">自营</option><option value="other">合作</option></select>
+            </div>
             <img src="figma-assets/img.svg" alt="">
-            <label><span class="sr-only">统计周期</span><span class="filter-value" aria-hidden="true">近7天</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span><select id="period"><option value="7">近7天</option><option value="1">近1天</option><option value="30">近30天</option></select></label>
+            <div>
+              <button type="button" id="period-filter-trigger" data-details="period-filter" aria-haspopup="dialog" aria-controls="sheet"><span class="sr-only">统计周期</span><span class="filter-value">近7天</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span></button>
+              <select id="period" hidden>
+                <option value="1">近1天</option><option value="7" selected>近7天</option><option value="30">近30天</option>
+                <option value="year-end" data-short-label="年终狂欢季">大促 - 2026年抖音商城年终狂欢季</option>
+                <option value="double-11" data-short-label="双11大促">大促 - 2026年抖音商城双11大促</option>
+                <option value="mid-autumn" data-short-label="中秋团圆季">大促 - 2026年抖音商城中秋团圆季</option>
+              </select>
+            </div>
             <img src="figma-assets/img.svg" alt="">
             <button class="more" data-details="metrics">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button>
           </div>
@@ -111,14 +122,14 @@
         <div id="products" class="products"></div>
       </section>
       <section class="card" data-preview-module="search" data-variant="two" aria-labelledby="search-title">
-        <div class="heading"><h2 id="search-title">发布豆包潜力品</h2><button class="more" data-details="categories">更多<span class="action-chevron" aria-hidden="true"><img id="search-more-chevron" src="figma-assets/search-potential-chevron.svg" alt=""></span></button></div>
+        <div class="heading"><h2 id="search-title">卖什么？发现豆包新商机</h2><button class="more" data-details="opportunities" aria-controls="opportunity-page">更多<span class="action-chevron" aria-hidden="true"><img id="search-more-chevron" src="figma-assets/search-potential-chevron.svg" alt=""></span></button></div>
         <div class="carousel-motion"><div id="hot-search" class="hot-search"></div></div>
         <div id="search-pages" class="pager" aria-label="热搜分页"></div>
       </section>
       <section class="card purchase-insights" id="purchase-insights" data-preview-module="insights" aria-labelledby="purchase-insights-title" data-node-id="2549:21129">
         <div class="insight-heading">
           <h2 id="purchase-insights-title">用户购前关注信息</h2>
-          <button class="insight-category" data-details="insight-category">冰箱<img class="insight-drop-default" src="figma-assets/intent-drop.svg" alt=""><img class="insight-drop-plan-one" src="figma-assets/insight-plan-one-drop.svg" alt=""></button>
+          <button class="insight-category" data-details="insight-category" aria-haspopup="dialog" aria-controls="sheet"><span id="insight-category-value">冰箱</span><img class="insight-drop-default" src="figma-assets/intent-drop.svg" alt=""><img class="insight-drop-plan-one" src="figma-assets/insight-plan-one-drop.svg" alt=""></button>
         </div>
         <div class="insight-intro insight-intro-plan-one" data-node-id="2597:74853">
           <div class="insight-illustration" aria-hidden="true">
@@ -126,7 +137,7 @@
             <img src="figma-assets/insight-plan-one-ring.png" alt="">
           </div>
           <div class="insight-intro-copy" data-node-id="2597:74864">
-            <h3><span>看原声完善</span> <span>冰箱</span> <span>商品信息</span></h3>
+            <h3><span>看原声完善</span> <span id="insight-intro-category">冰箱</span> <span>商品信息</span></h3>
             <p>豆包帮你更精准匹配高潜用户</p>
           </div>
           <button type="button" class="insight-edit" data-details="insight-edit">去完善</button>
@@ -159,7 +170,7 @@
               <h3>报名混资活动得补贴</h3>
               <p>商品平均成交金额预计<img src="figma-assets/campaign-guide-rise.svg" alt="提升"><strong>15.1%</strong></p>
             </div>
-            <button class="campaign-guide-enroll" type="button" data-details="campaign-enroll">去报名</button>
+            <button class="campaign-guide-enroll" type="button" data-details="campaign-enroll-options" aria-haspopup="dialog" aria-controls="sheet">去报名</button>
           </div>
         </div>
         <h2 class="campaign-title campaign-original">
@@ -209,6 +220,35 @@
     <button class="dock-ai" data-preview="AI助手"><span><img src="figma-assets/imgRectangle.png" alt=""></span>AI助手</button>
     <img class="system-home" src="figma-assets/img1.svg" alt="">
   </footer>
+  <section id="opportunity-page" class="opportunity-page" aria-labelledby="opportunity-title" data-node-id="2675:121631" hidden>
+    <header class="opportunity-header">
+      <div class="status" aria-hidden="true"><b>9:41</b><img src="figma-assets/opportunity-status.svg" alt=""></div>
+      <div class="opportunity-titlebar">
+        <button type="button" id="opportunity-back" aria-label="返回"><img src="figma-assets/opportunity-back.svg" alt=""></button>
+        <h2 id="opportunity-title">豆包商机</h2>
+        <img class="opportunity-title-spacer" src="figma-assets/opportunity-spacer.svg" alt="">
+      </div>
+      <div class="opportunity-filters">
+        <button type="button" data-details="opportunity-category" aria-haspopup="dialog" aria-controls="sheet"><span id="opportunity-category-value">电器 / 大家电 / 冰箱</span><img src="figma-assets/opportunity-drop.svg" alt=""></button>
+        <button type="button" data-details="opportunity-period" aria-haspopup="dialog" aria-controls="sheet"><span id="opportunity-period-value">近7天</span><img src="figma-assets/opportunity-drop.svg" alt=""></button>
+      </div>
+    </header>
+    <div id="opportunity-results" class="opportunity-results"></div>
+  </section>
+  <section id="publish-page" class="opportunity-page publish-page" aria-label="商品发布预览" hidden>
+    <div class="publish-preview">
+      <img src="figma-assets/product-publish-preview.png" alt="商品发布预览，示例商品为白色十字对开门冰箱" width="1170" height="2532">
+      <button type="button" class="publish-back" aria-label="返回"></button>
+      <button type="button" class="publish-close" aria-label="关闭商品发布预览"></button>
+    </div>
+    <div class="publish-preview management-preview" hidden>
+      <img src="figma-assets/product-management-preview.png" alt="商品管理演示页面" width="1170" height="2532">
+      <span class="management-search" id="management-search"></span>
+      <span class="management-count" id="management-count"></span>
+      <div id="management-products"></div>
+      <button type="button" class="publish-back" aria-label="返回"></button>
+    </div>
+  </section>
 </div>
 <dialog id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-header"><h2 id="sheet-title"></h2><form method="dialog"><button aria-label="关闭">×</button></form></div>
