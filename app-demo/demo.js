@@ -142,7 +142,7 @@ function renderSearch(page = searchPage, target = $('#hot-search')) {
     const changeBadge = `<span class="potential-change">${image(riseIcon)}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
     const thumbnails = leftImage ? ['opportunity-inline-fridge.png', 'opportunity-inline-ac.png'] : featured ? ['search-potential-fridge.png', 'search-potential-ac.png'] : [];
-    const thumbnail = `<div class="potential-thumbs" aria-hidden="true">${image(thumbnails[i] ?? photo)}</div>`;
+    const thumbnail = `<div class="potential-thumbs" aria-hidden="true">${leftImage && i === 1 ? image('opportunity-inline-ac-base.png') : ''}${image(thumbnails[i] ?? photo)}</div>`;
     if (variant !== 'three') return `<article class="potential-card">
       ${leftImage ? thumbnail : ''}
       <div class="potential-copy">
@@ -812,18 +812,26 @@ function renderOpportunityResults() {
   const rows = [0, 1, 2, 3, 1, 2, 3].filter(index =>
     !category || category === '全部类目' || opportunityItems[index].category === category
   );
-  $('#opportunity-results').innerHTML = rows.map(index => {
+  const results = $('#opportunity-results');
+  const leftImage = searchVariant() === 'left-image';
+  results.dataset.variant = leftImage ? 'left-image' : '';
+  results.innerHTML = rows.map(index => {
     const { name, photo } = opportunityItems[index];
+    const thumbnail = leftImage && index === 0 ? 'opportunity-detail-inline-fridge.png'
+      : leftImage && index === 1 ? 'opportunity-inline-ac.png' : `opportunity-${photo}.png`;
+    const thumbnails = `<div class="potential-thumbs" aria-hidden="true">${leftImage && index === 1 ? image('opportunity-inline-ac-base.png') : ''}${image(thumbnail)}</div>`;
+    const assetPrefix = leftImage ? 'opportunity-detail-inline' : 'opportunity';
     return `<article class="potential-card">
+      ${leftImage ? thumbnails : ''}
       <div class="potential-copy">
-        <h3 class="hot-title">${image('opportunity-topic.svg')}<span>${name}</span></h3>
+        <h3 class="hot-title">${image(assetPrefix + '-topic.svg')}<span>${name}</span></h3>
         <dl>
           <div><dt>搜索次数</dt><dd>${volume}</dd></div>
-          <div><dt>成交金额</dt><dd>${sales} <span class="potential-change">${image('opportunity-rise.svg')}7.1%</span></dd></div>
+          <div><dt>成交金额</dt><dd>${sales} <span class="potential-change">${image(assetPrefix + '-rise.svg')}7.1%</span></dd></div>
         </dl>
       </div>
       <div class="potential-action">
-        <div class="potential-thumbs" aria-hidden="true">${image(`opportunity-${photo}.png`)}</div>
+        ${leftImage ? '' : thumbnails}
         <button type="button" data-opportunity-publish="${index}" aria-label="去发品：${name}">去发品</button>
       </div>
     </article>`;
@@ -1112,12 +1120,6 @@ document.addEventListener('click', event => {
   if (button.hasAttribute('data-current')) scrollContent.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-function updateHeaderBackground() {
-  const offset = Math.max(0, scrollContent.scrollTop);
-  document.documentElement.style.setProperty('--page-scroll', `${offset}px`);
-  document.documentElement.style.setProperty('--header-white', Math.min(1, offset / 44));
-}
-
 function applyPreviewPlan(group, button) {
   const module = previewModules.find(item => item.dataset.previewModule === group.dataset.previewScope);
   module.dataset.variant = button.dataset.previewPlan;
@@ -1156,11 +1158,7 @@ const fullscreenToggle = $('.preview-fullscreen');
 fullscreenToggle.addEventListener('click', () => {
   const immersive = document.body.classList.toggle('is-immersive');
   fullscreenToggle.textContent = immersive ? '退出全屏' : '全屏体验';
-  updateHeaderBackground();
 });
-
-scrollContent.addEventListener('scroll', updateHeaderBackground, { passive: true });
-updateHeaderBackground();
 
 for (const id of ['#period', '#store']) {
   $(id).addEventListener('change', (event) => {
