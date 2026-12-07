@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=management-image-preview">
-  <script src="demo.js?v=management-image-preview" defer></script>
+  <link rel="stylesheet" href="styles.css?v=ranked-product-detail">
+  <script src="demo.js?v=ranked-product-detail" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -138,7 +138,7 @@
           </div>
           <div class="insight-intro-copy" data-node-id="2597:74864">
             <h3><span>看原声完善</span> <span id="insight-intro-category">冰箱</span> <span>商品信息</span></h3>
-            <p>豆包帮你更精准匹配高潜用户</p>
+            <p>让商品更精准地匹配目标用户</p>
           </div>
           <button type="button" class="insight-edit" data-details="insight-edit">去完善</button>
         </div>
@@ -236,16 +236,40 @@
     <div id="opportunity-results" class="opportunity-results"></div>
   </section>
   <section id="publish-page" class="opportunity-page publish-page" aria-label="商品发布预览" hidden>
-    <div class="publish-preview">
+    <div class="publish-preview" aria-label="商品发布预览">
       <img src="figma-assets/product-publish-preview.png" alt="商品发布预览，示例商品为白色十字对开门冰箱" width="1170" height="2532">
       <button type="button" class="publish-back" aria-label="返回"></button>
       <button type="button" class="publish-close" aria-label="关闭商品发布预览"></button>
     </div>
-    <div class="publish-preview management-preview" hidden>
+    <div class="publish-preview management-preview" aria-label="商品管理预览" hidden>
       <img src="figma-assets/product-management-preview.png" alt="商品管理演示页面" width="1170" height="2532">
       <span class="management-search" id="management-search"></span>
       <span class="management-count" id="management-count"></span>
       <div id="management-products"></div>
+      <button type="button" class="publish-back" aria-label="返回"></button>
+    </div>
+    <div class="publish-preview compass-preview compass-metrics-preview" aria-label="数据罗盘成交分析预览" hidden>
+      <img src="figma-assets/compass-preview.png" alt="数据罗盘成交分析" width="750" height="1624">
+      <div class="compass-doubao">
+        <span class="compass-doubao-icon"><img src="figma-assets/compass-doubao-icon.png" alt=""></span>
+        <span>豆包</span>
+      </div>
+      <div id="compass-sales-values" class="compass-sales-values" aria-label="各终端成交金额"></div>
+      <button type="button" class="publish-back" aria-label="返回"></button>
+    </div>
+    <div class="publish-preview compass-preview compass-products-preview" aria-label="数据罗盘商品列表预览" hidden>
+      <img src="figma-assets/compass-products-preview.png" alt="数据罗盘商品列表" width="750" height="1624">
+      <span class="compass-product-channel">豆包</span>
+      <div class="compass-product-results">
+        <ul id="compass-ranked-products" aria-label="热卖商品"></ul>
+        <p>没有更多数据了</p>
+      </div>
+      <button type="button" class="publish-back" aria-label="返回"></button>
+    </div>
+    <div class="publish-preview ranked-product-preview" aria-label="商品详情" hidden>
+      <img src="figma-assets/ranked-product-detail.png" alt="商品详情演示页面" width="1170" height="2532">
+      <div class="ranked-product-photo"><img id="ranked-detail-photo" alt=""></div>
+      <span id="ranked-detail-name"></span>
       <button type="button" class="publish-back" aria-label="返回"></button>
     </div>
   </section>

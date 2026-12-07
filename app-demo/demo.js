@@ -907,12 +907,36 @@ async function movePublishPage(open, trigger) {
   if (open === !publishPage.hidden || publishTransition) return;
   if (open) {
     publishTrigger = trigger;
-    const managing = trigger.dataset.details === 'insight-edit';
-    const [publishPreview, managementPreview] = publishPage.children;
-    publishPreview.hidden = managing;
-    managementPreview.hidden = !managing;
-    publishPage.setAttribute('aria-label', managing ? '商品管理预览' : '商品发布预览');
-    if (managing) renderManagementPreview();
+    const previews = [...publishPage.children];
+    const preview = {
+      'insight-edit': $('.management-preview'),
+      metrics: $('.compass-metrics-preview'),
+      ranking: $('.compass-products-preview'),
+      product: $('.ranked-product-preview')
+    }[trigger.hasAttribute('data-product') ? 'product' : trigger.dataset.details] ?? previews[0];
+    previews.forEach(item => { item.hidden = item !== preview; });
+    publishPage.setAttribute('aria-label', preview.getAttribute('aria-label'));
+    if (trigger.hasAttribute('data-product')) {
+      const { photo, name } = rankingItems()[Number(trigger.dataset.product)];
+      $('#ranked-detail-photo').src = photo;
+      $('#ranked-detail-name').textContent = name;
+    }
+    if (trigger.dataset.details === 'insight-edit') renderManagementPreview();
+    if (trigger.dataset.details === 'metrics') {
+      const channels = [['抖音', 8], ['抖音极速版', 2], ['抖音商城APP', 3], ['豆包', 1]];
+      const total = channels.reduce((sum, [, factor]) => sum + factor, 0);
+      $('#compass-sales-values').innerHTML = [['整体', total], ...channels].map(([name, factor]) =>
+        `<span aria-label="${name}成交金额 ${metricText(0, factor)}">${metricText(0, factor)}</span>`).join('');
+    }
+    if (trigger.dataset.details === 'ranking') {
+      $('#compass-ranked-products').innerHTML = rankedCards.map(({ photo, name, value, metric }) => `
+        <li>
+          <img src="${photo}" alt="">
+          <span class="compass-product-name">${name}</span>
+          <strong>${metric === '券引导支付金额' ? '—' : value}</strong>
+          <strong>—</strong>
+        </li>`).join('');
+    }
     if (sheet.open) sheet.close();
     publishBackground = [...publishPage.parentElement.children]
       .filter(node => node !== publishPage && !node.hidden && !node.inert);
@@ -1016,8 +1040,7 @@ document.addEventListener('click', event => {
     sheet.close();
     metricFilterTrigger.focus({ preventScroll: true });
   }
-  if (details === 'metrics') show('经营数据', metrics.map(([name], i) => `<button class="sheet-row" data-metric="${i}"><span>${name}</span><strong>${metricText(i)}</strong></button>`).join(''));
-  if (details === 'ranking') show($('#ranking-title').textContent, rankingItems().map(({ name, value }, i) => `<button class="sheet-row" data-product="${i}"><span>${i + 1}. ${name}</span><strong>${value}</strong></button>`).join(''));
+  if (details === 'metrics' || details === 'ranking') movePublishPage(true, button);
   if (details === 'operation-tips') {
     const tips = [...document.querySelectorAll('.operation-tip h3')];
     show($('#operation-tips-title').textContent, tips.map(tip => `<p class="sheet-row">${tip.textContent}</p>`).join(''));
@@ -1077,10 +1100,7 @@ document.addEventListener('click', event => {
     feedback.scrollIntoView({ block: 'nearest' });
   }
   if (details === 'campaign-enroll') show('电脑端报名指引', '<ol><li>在电脑端打开抖店商家工作台。</li><li>进入「豆包运营专区」，找到豆包混资活动。</li><li>查看活动规则，选择符合要求的商品并报名。</li></ol>');
-  if (product !== undefined) {
-    const { name, value, metric } = rankingItems()[Number(product)];
-    show('商品成交详情', `<p>${name}</p><p>${metric} <strong>${value}</strong></p>`);
-  }
+  if (product !== undefined) movePublishPage(true, button);
   if (search !== undefined) {
     const { name, volume, sales } = searches[search];
     show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${searchPublishLabel()}</button>`);
