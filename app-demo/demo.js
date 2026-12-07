@@ -66,10 +66,8 @@ const trend = $('.trend');
 const canvas = $('#chart');
 const context = canvas.getContext('2d');
 const cycle = () => cycles[$('#period').value];
-const isFeaturedLayout = () => $('#performance').dataset.variant === 'two';
-const firstMetricPageSize = () => isFeaturedLayout() ? 4 : metricsPerPage;
-const firstMetricOnPage = page => page === 0 ? 0 : firstMetricPageSize() + (page - 1) * metricsPerPage;
-const pageForMetric = index => index < firstMetricPageSize() ? 0 : 1 + Math.floor((index - firstMetricPageSize()) / metricsPerPage);
+const firstMetricOnPage = page => page * metricsPerPage;
+const pageForMetric = index => Math.floor(index / metricsPerPage);
 
 function metricText(index, factor = 1) {
   const [, value, prefix, unit] = metrics[index];
@@ -89,22 +87,8 @@ function pager(total, current, type) {
 function renderMetrics(page = metricPage, target = $('#metrics')) {
   const start = firstMetricOnPage(page);
   const end = firstMetricOnPage(page + 1);
-  const featured = isFeaturedLayout();
-  const showFeatured = featured && page === 0;
-  const cardStart = start + Number(showFeatured);
-  const featuredMarkup = showFeatured ? `
-    <button type="button" class="featured-metric" data-metric="0" aria-pressed="${activeMetric === 0}">
-      <span class="featured-label">成交金额</span>
-      <span class="featured-value"><span>¥</span><b>${metricText(0).slice(1,-1)}</b><span>万</span></span>
-      <span class="featured-context">
-        <span>较上周期 <b class="featured-change">${image('imgProperty2.svg')}9.99%</b></span>
-        ${image('img.svg')}
-        <span>同行均值 <b class="featured-peer">¥6,345.23</b></span>
-      </span>
-    </button>` : '';
-  target.innerHTML = featuredMarkup + metrics.slice(cardStart, end).map(([name, , , , down], i) => {
-    const index = cardStart + i;
-    const declines = down && !(featured && index === 2);
+  target.innerHTML = metrics.slice(start, end).map(([name, , , , declines], i) => {
+    const index = start + i;
     return `<button class="metric" data-metric="${index}" aria-pressed="${index === activeMetric}"><span>${name}</span><strong>${metricText(index)}</strong><small class="${declines ? 'down' : ''}">${image(declines ? 'imgProperty1.svg' : 'imgProperty2.svg')}9.99%</small></button>`;
   }).join('');
   if (target.id !== 'metrics') return;
@@ -146,18 +130,21 @@ function renderSearch(page = searchPage, target = $('#hot-search')) {
   const start = page * searchesPerPage;
   const variant = searchVariant();
   const featured = variant === 'two';
-  const titleIcon = featured ? 'search-potential-topic.svg?v=2647' : 'search-topic-icon.svg';
-  const riseIcon = featured ? 'search-potential-rise.svg' : 'potential-rise.svg';
+  const leftImage = variant === 'left-image';
+  const titleIcon = leftImage ? 'opportunity-inline-topic.svg' : featured ? 'search-potential-topic.svg?v=2647' : 'search-topic-icon.svg';
+  const riseIcon = leftImage ? 'opportunity-inline-rise.svg' : featured ? 'search-potential-rise.svg' : 'potential-rise.svg';
   const publishLabel = searchPublishLabel();
   if (target.id === 'hot-search') {
-    $('#search-title').textContent = featured ? '卖什么？发现豆包新商机' : variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
-    $('#search-more-chevron').src = 'figma-assets/' + (featured ? 'search-potential-chevron.svg' : 'imgFrame2147239409.svg');
+    $('#search-title').textContent = featured || leftImage ? '卖什么？发现豆包新商机' : variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
+    $('#search-more-chevron').src = 'figma-assets/' + (leftImage ? 'opportunity-inline-chevron.svg' : featured ? 'search-potential-chevron.svg' : 'imgFrame2147239409.svg');
   }
   target.innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
     const changeBadge = `<span class="potential-change">${image(riseIcon)}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
-    const thumbnail = featured ? ['search-potential-fridge.png', 'search-potential-ac.png'][i] ?? photo : photo;
+    const thumbnails = leftImage ? ['opportunity-inline-fridge.png', 'opportunity-inline-ac.png'] : featured ? ['search-potential-fridge.png', 'search-potential-ac.png'] : [];
+    const thumbnail = `<div class="potential-thumbs" aria-hidden="true">${image(thumbnails[i] ?? photo)}</div>`;
     if (variant !== 'three') return `<article class="potential-card">
+      ${leftImage ? thumbnail : ''}
       <div class="potential-copy">
         <button class="hot-title" data-search="${i}">${image(titleIcon)}<span>${name}</span></button>
         <dl>
@@ -166,7 +153,7 @@ function renderSearch(page = searchPage, target = $('#hot-search')) {
         </dl>
       </div>
       <div class="potential-action">
-        <div class="potential-thumbs" aria-hidden="true">${image(thumbnail)}</div>
+        ${leftImage ? '' : thumbnail}
         <button data-publish="${i}" aria-label="${publishLabel}：${name}">${publishLabel}</button>
       </div>
     </article>`;
@@ -480,12 +467,14 @@ function renderPurchaseInsights() {
     const quotes = insightVoiceQuotes(topic);
     return `
     <article class="insight-card">
-      <header class="insight-card-heading"><h3>${topic}</h3><span>${type}</span></header>
+      <header class="insight-card-heading">
+        <h3>${topic}</h3><span>${type}</span>
+        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声"><span class="action-chevron" aria-hidden="true">${image('insight-plan-one-chevron.svg')}</span></button>
+      </header>
       <div class="insight-divider" aria-hidden="true">${image('insight-plan-one-quote.svg')}${image('insight-plan-one-divider.svg')}</div>
       <div class="insight-voices">
-        ${quotes.slice(0, 2).map(quote => `<p>“${quote}”</p>`).join('')}
+        ${quotes.slice(0, 3).map(quote => `<p>“${quote}”</p>`).join('')}
         <span class="insight-card-closequote" aria-hidden="true">${image('insight-plan-one-close.svg')}</span>
-        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声">更多原声<span class="action-chevron" aria-hidden="true">${image('insight-plan-one-chevron.svg')}</span></button>
       </div>
     </article>`;
   }).join('');
@@ -1066,7 +1055,6 @@ document.addEventListener('click', event => {
     } else {
       insightCategory = nextCategory;
       $('#insight-category-value').textContent = insightCategory;
-      $('#insight-intro-category').textContent = insightCategory;
     }
     sheet.close();
     categoryPickerTrigger.focus({ preventScroll: true });
@@ -1152,16 +1140,11 @@ for (const group of document.querySelectorAll('[data-preview-scope]')) {
 
 previewButtons.forEach(button => button.addEventListener('click', () => {
   const group = button.closest('[data-preview-scope]');
-  const metricStart = activeMetric ?? firstMetricOnPage(metricPage);
   const module = applyPreviewPlan(group, button);
   try {
     localStorage.setItem(previewPlanKey(group.dataset.previewScope), module.dataset.variant);
   } catch {
     // Keep the selection active for the current visit.
-  }
-  if (module.dataset.previewModule === 'performance') {
-    metricPage = pageForMetric(metricStart);
-    renderMetrics();
   }
   if (module.dataset.previewModule === 'ranking') renderRanking();
   if (module.dataset.previewModule === 'search') renderSearch();

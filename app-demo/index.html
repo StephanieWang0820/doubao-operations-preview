@@ -20,13 +20,6 @@
       <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">老商</button>
     </div>
   </div>
-  <div class="preview-group" role="group" aria-label="数据" data-preview-scope="performance">
-    <span class="preview-label" aria-hidden="true">数据</span>
-    <div class="preview-switch">
-      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
-    </div>
-  </div>
   <div class="preview-group" role="group" aria-label="榜单" data-preview-scope="ranking">
     <span class="preview-label" aria-hidden="true">榜单</span>
     <div class="preview-switch">
@@ -38,7 +31,8 @@
     <span class="preview-label" aria-hidden="true">商机</span>
     <div class="preview-switch">
       <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案2</button>
+      <button type="button" data-preview-plan="left-image" aria-controls="app-preview" aria-pressed="false">方案2</button>
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案3</button>
     </div>
   </div>
   <div class="preview-group" role="group" aria-label="属性" data-preview-scope="insights">
@@ -75,7 +69,7 @@
     </section>
 
     <div class="sections">
-      <section class="card" id="performance" data-preview-module="performance" aria-labelledby="performance-title">
+      <section class="card" id="performance" aria-labelledby="performance-title">
         <div class="heading">
           <h2 id="performance-title">经营数据</h2>
           <div class="filters">
@@ -137,7 +131,7 @@
             <img src="figma-assets/insight-plan-one-ring.png" alt="">
           </div>
           <div class="insight-intro-copy" data-node-id="2597:74864">
-            <h3><span>看原声完善</span> <span id="insight-intro-category">冰箱</span> <span>商品信息</span></h3>
+            <h3>看原声完善商品信息</h3>
             <p>让商品更精准地匹配目标用户</p>
           </div>
           <button type="button" class="insight-edit" data-details="insight-edit">去完善</button>
