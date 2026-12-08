@@ -133,6 +133,15 @@ body.is-immersive {
 .intro h1 { font: 24px/30px DouyinTitle, sans-serif; color: #111; }
 .intro h1, .intro-messages { padding-inline: 8px; }
 .intro-messages { display: grid; gap: 4px; margin-top: 6px; font-size: 12px; line-height: 16px; color: #1966ff; }
+.intro-messages p {
+  background-image: var(--message-gradient, linear-gradient(90deg, #1966ff 9.92%, #9064ff 100.1%));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.intro-messages p:nth-of-type(2) {
+  --message-gradient: linear-gradient(90deg, #015eff 46.37%, #2e96ff 100%);
+}
 .intro-shopping-image { display: block; width: min(100%, 375px); height: auto; margin: 8px auto 0; }
 @media (prefers-reduced-motion: no-preference) {
   .intro-messages { overflow: hidden; }
