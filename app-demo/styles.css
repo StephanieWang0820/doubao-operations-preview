@@ -378,7 +378,6 @@ canvas { position: relative; display: block; width: 100%; height: 100%; }
   backdrop-filter: none;
   color: #0055ff;
 }
-[data-preview-module="search"][data-variant="one"] .hot-search { gap: 12px; }
 [data-preview-module="search"][data-variant="two"] .hot-search { gap: 12px; }
 [data-preview-module="search"][data-variant="two"] #search-title { font-weight: 500; color: #252931; }
 [data-preview-module="search"][data-variant="two"] .potential-card {
@@ -497,11 +496,12 @@ body:has(dialog[open]) { overflow: hidden; }
   scroll-padding-inline: 12px;
 }
 .insight-track.is-settling { scroll-snap-type: none; }
-.insight-card { display: grid; align-content: start; gap: 8px; flex: 0 0 min(278px, 88%); min-width: 0; padding: 16px 12px; border-radius: 8px; background: linear-gradient(111.8656deg, #f8f9fa99, #f8f9fa66); scroll-snap-align: start; scroll-snap-stop: always; }
+.insight-card { position: relative; display: grid; align-content: start; gap: 8px; flex: 0 0 min(278px, 88%); min-width: 0; padding: 16px 12px; border-radius: 8px; background: linear-gradient(111.8656deg, #f8f9fa99, #f8f9fa66); scroll-snap-align: start; scroll-snap-stop: always; }
 .insight-card-heading { display: flex; align-items: center; gap: 8px; }
 .insight-card-heading h3 { color: #111; font-size: 14px; font-weight: 500; line-height: 16px; }
 .insight-card-heading > span { padding-inline: 4px; border: 1px solid #dfe2e6; border-radius: 4px; color: #7a7a7a; font-size: 12px; line-height: 16px; white-space: nowrap; }
 .insight-card-heading .more { margin-inline-start: auto; flex: none; min-width: 24px; justify-content: flex-end; }
+.insight-card-heading .more::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 8px; }
 .insight-divider { display: flex; gap: 8px; align-items: center; height: 10px; overflow: hidden; }
 .insight-divider img { flex: none; }
 .insight-voices { position: relative; display: grid; gap: 12px; padding: 4px 0; }
