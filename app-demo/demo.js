@@ -125,6 +125,13 @@ function renderRanking() {
 const searchVariant = () => $('[data-preview-module="search"]').dataset.variant ?? 'one';
 const searchPublishLabel = () => searchVariant() === 'one' ? '发布商品' : '去发品';
 
+function renderOpportunityThumbnail(photo, leftImage) {
+  const picture = image(photo);
+  const acLayers = photo === 'opportunity-inline-ac.png';
+  const face = leftImage ? `<span class="potential-thumb-face">${acLayers ? image('opportunity-inline-ac-base.png') : ''}${picture}</span>` : picture;
+  return `<div class="potential-thumbs${leftImage ? ' potential-thumbs-inline' : ''}" aria-hidden="true">${face}</div>`;
+}
+
 function renderSearch(page = searchPage, target = $('#hot-search')) {
   const matching = searches.map((item, index) => ({ ...item, index }));
   const start = page * searchesPerPage;
@@ -142,7 +149,7 @@ function renderSearch(page = searchPage, target = $('#hot-search')) {
     const changeBadge = `<span class="potential-change">${image(riseIcon)}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
     const thumbnails = leftImage ? ['opportunity-inline-fridge.png', 'opportunity-inline-ac.png'] : featured ? ['search-potential-fridge.png', 'search-potential-ac.png'] : [];
-    const thumbnail = `<div class="potential-thumbs" aria-hidden="true">${leftImage && i === 1 ? image('opportunity-inline-ac-base.png') : ''}${image(thumbnails[i] ?? photo)}</div>`;
+    const thumbnail = renderOpportunityThumbnail(thumbnails[i] ?? photo, leftImage);
     if (variant !== 'three') return `<article class="potential-card">
       ${leftImage ? thumbnail : ''}
       <div class="potential-copy">
@@ -819,7 +826,7 @@ function renderOpportunityResults() {
     const { name, photo } = opportunityItems[index];
     const thumbnail = leftImage && index === 0 ? 'opportunity-detail-inline-fridge.png'
       : leftImage && index === 1 ? 'opportunity-inline-ac.png' : `opportunity-${photo}.png`;
-    const thumbnails = `<div class="potential-thumbs" aria-hidden="true">${leftImage && index === 1 ? image('opportunity-inline-ac-base.png') : ''}${image(thumbnail)}</div>`;
+    const thumbnails = renderOpportunityThumbnail(thumbnail, leftImage);
     const assetPrefix = leftImage ? 'opportunity-detail-inline' : 'opportunity';
     return `<article class="potential-card">
       ${leftImage ? thumbnails : ''}

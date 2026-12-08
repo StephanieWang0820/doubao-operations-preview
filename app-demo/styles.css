@@ -357,25 +357,6 @@ canvas { position: relative; display: block; width: 100%; height: 100%; }
   .hot-title img { flex: none; }
   .potential-copy dl { gap: 6px; margin-top: 0; }
   .potential-copy dd { color: #111; }
-  .potential-thumbs { flex: none; height: 60px; margin: 0; }
-  .potential-thumbs::before { top: 10px; left: 2px; border: 0; transform: rotate(-6deg); }
-  .potential-thumbs img, .potential-thumbs::after {
-    position: absolute; top: 3px; left: 6px; width: 48px; height: 48px;
-    border-radius: 8px; transform: rotate(4deg);
-  }
-  .potential-thumbs::after {
-    content: ""; pointer-events: none; border: 1px solid transparent;
-    background: linear-gradient(162deg, transparent 81.4%, #f2f1f1 88.3%) padding-box;
-  }
-  .potential-thumbs:has(img[src$="opportunity-inline-ac.png"])::after {
-    background: linear-gradient(#11111105, #11111105) padding-box,
-      linear-gradient(162deg, transparent 81.4%, #f2f1f1 88.3%) padding-box;
-  }
-  .potential-thumbs:has(img:is([src$="opportunity-inline-fridge.png"], [src$="opportunity-inline-ac.png"])) {
-    &::before { top: 8px; left: 3px; }
-    & img, &::after { top: 4px; left: 7px; width: 46px; height: 46px; }
-  }
-  .potential-thumbs img + img { border-color: transparent; }
   .potential-action button { padding-inline: 12px; border: .5px solid #b2ccff; background: #fff; color: #05f; font-weight: 500; }
 }
 
@@ -734,19 +715,29 @@ body:has(dialog[open]) { overflow: hidden; }
   .potential-card { min-height: 84px; }
   .potential-copy { flex: 1; display: grid; gap: 6px; }
   .potential-copy dl { gap: 6px; margin: 0; }
-  .potential-thumbs { flex: 0 0 56px; height: 60px; margin: 0; }
-  .potential-thumbs::before { top: 8px; left: 3px; border: 0; transform: rotate(-6deg); }
-  .potential-thumbs img, .potential-thumbs::after {
-    position: absolute; top: 4px; left: 7px; width: 46px; height: 46px;
-    border-radius: 8px; transform: rotate(4deg);
-  }
-  .potential-thumbs img { background: none; }
-  .potential-thumbs img + img { border-color: transparent; }
-  .potential-thumbs::after {
-    content: ""; pointer-events: none; border: 1px solid transparent;
-    background: linear-gradient(162deg, transparent 81.4%, #f2f1f1 88.3%) padding-box;
-  }
 }
+/* Shared foreground stack for the left-image opportunity cards. */
+:is([data-preview-module="search"], .opportunity-results) .potential-thumbs.potential-thumbs-inline {
+  flex: 0 0 56px; width: 56px; height: 60px; margin: 0;
+}
+:is([data-preview-module="search"], .opportunity-results) .potential-thumbs.potential-thumbs-inline::before {
+  top: 8px; left: 3px; border: 0; transform: rotate(-6deg);
+}
+.potential-thumb-face {
+  position: absolute; top: 4px; left: 7px; width: 46px; height: 46px;
+  overflow: hidden; border-radius: 8px; transform: rotate(4deg);
+}
+.potential-thumbs.potential-thumbs-inline .potential-thumb-face > img {
+  inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0;
+  background: none; transform: none;
+}
+.potential-thumb-face::after {
+  content: ""; position: absolute; inset: 0; border: 1px solid white; border-radius: inherit;
+  background: linear-gradient(var(--thumb-tint, transparent), var(--thumb-tint, transparent)) border-box,
+    linear-gradient(161.96375deg, transparent 81.437%, #f2f1f1 88.252%, #f2f1f1 95.066%) border-box;
+  pointer-events: none;
+}
+.potential-thumb-face:has(img + img) { --thumb-tint: #11111105; }
 :is(#store-filter-trigger, #period-filter-trigger) { padding: 0; }
 dialog[data-metric-filter]:not([data-metric-filter=""]) {
   height: var(--metric-filter-height, 296px);
