@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=opportunity-period-hidden">
-  <script src="demo.js?v=ranked-product-detail" defer></script>
+  <link rel="stylesheet" href="styles.css?v=ranking-period-and-plans">
+  <script src="demo.js?v=ranking-period-and-plans" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -20,12 +20,20 @@
       <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">老商</button>
     </div>
   </div>
+  <div class="preview-group" role="group" aria-label="榜单" data-preview-scope="ranking">
+    <span class="preview-label" aria-hidden="true">榜单</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="true">方案1</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
+    </div>
+  </div>
   <div class="preview-group" role="group" aria-label="商机" data-preview-scope="search">
     <span class="preview-label" aria-hidden="true">商机</span>
     <div class="preview-switch">
       <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="true">方案1</button>
       <button type="button" data-preview-plan="left-image" aria-controls="app-preview" aria-pressed="false">方案2</button>
       <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案3</button>
+      <button type="button" data-preview-plan="four" aria-controls="app-preview" aria-pressed="false">方案4</button>
     </div>
   </div>
   <div class="preview-group" role="group" aria-label="属性" data-preview-scope="insights">
@@ -34,6 +42,7 @@
       <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">方案1</button>
       <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="false">方案2</button>
       <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案3</button>
+      <button type="button" data-preview-plan="four" aria-controls="app-preview" aria-pressed="false">方案4</button>
     </div>
   </div>
 </nav>
@@ -98,8 +107,14 @@
           </div>
         </details>
       </section>
-      <section class="card" data-preview-module="ranking" data-variant="two" aria-labelledby="ranking-title">
-        <div class="heading"><h2 id="ranking-title">本店豆包热卖</h2><button class="more" data-details="ranking">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button></div>
+      <section class="card" data-preview-module="ranking" data-variant="three" aria-labelledby="ranking-title">
+        <div class="heading"><h2 id="ranking-title">本店豆包热卖品</h2>
+          <div class="filters">
+            <button type="button" id="ranking-period-trigger" data-details="ranking-period" aria-haspopup="dialog" aria-controls="sheet"><span class="sr-only">榜单统计周期</span><span class="filter-value">近7天</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span></button>
+            <img src="figma-assets/img.svg" alt="">
+            <button class="more" data-details="ranking">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button>
+          </div>
+        </div>
         <div id="products" class="products"></div>
       </section>
       <section class="card" data-preview-module="search" data-variant="two" aria-labelledby="search-title">
@@ -122,6 +137,17 @@
             <p>让商品更精准地匹配目标用户</p>
           </div>
           <button type="button" class="insight-edit" data-details="insight-edit">去完善</button>
+        </div>
+        <div class="insight-intro insight-intro-plan-four">
+          <div class="insight-illustration" aria-hidden="true">
+            <img src="figma-assets/insight-list-fridge.png" alt="">
+            <img src="figma-assets/insight-list-ring.png" alt="">
+          </div>
+          <div class="insight-intro-copy">
+            <h3>用户买<span id="insight-category-plan-four">冰箱</span>前都在问什么</h3>
+            <p>看原声完善商品，精准匹配用户</p>
+          </div>
+          <button type="button" class="more" data-details="insight-category" aria-haspopup="dialog" aria-controls="sheet">切换类目<span class="action-chevron" aria-hidden="true"><img src="figma-assets/insight-list-chevron.svg" alt=""></span></button>
         </div>
         <div class="insight-track" id="insight-track" aria-label="购前关注项"></div>
         <div class="insight-topics-panel" data-node-id="2533:81047">

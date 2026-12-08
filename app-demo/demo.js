@@ -21,6 +21,26 @@ const metrics = [
   ['商品曝光-成交率（次数）', 16.08, '', '%', false],
   ['千次曝光用户支付金额', 15739.30, '¥', '', false]
 ];
+const metricDescriptions = [
+  '统计周期内，支付成功订单带来的商家收入总额（未剔除退款）。成交金额=用户支付金额+智能优惠券+平台补贴+达人补贴+预售定金',
+  '统计周期内支付成功的订单数。',
+  '统计周期内已完成结算的订单金额。',
+  '统计周期内成功支付的去重用户数。',
+  '统计周期内支付的订单中，发生退款的订单占比。',
+  '统计周期内成交订单产生的退款金额。',
+  '统计周期内商品被展示的总次数。',
+  '统计周期内商品被点击的总次数。',
+  '统计周期内成交金额除以成交人数。',
+  '统计周期内首次在本店成功支付的客户数。',
+  '统计周期内再次在本店成功支付的客户数。',
+  '统计周期内首购客户贡献的成交金额。',
+  '统计周期内复购客户贡献的成交金额。',
+  '统计周期内复购客户数占成交客户数的比例。',
+  '统计周期内商品点击次数占商品曝光次数的比例。',
+  '统计周期内从商品点击到成交的转化比例。',
+  '统计周期内从商品曝光到成交的转化比例。',
+  '统计周期内每千次商品曝光对应的用户支付金额。'
+];
 const metricsPerPage = 6;
 // 前四项来自 PC 成交商品榜，第五项取自 PC 混资券成交明细。
 const rankedCards = [
@@ -54,6 +74,7 @@ const cycles = {
   'double-11': { weight: 4.8, axis: ['11/05','11/06','11/07','11/08','11/09','11/10','11/11'], samples: [.10,.11,.12,.13,.14,.17,.23] },
   'mid-autumn': { weight: 2.1, axis: ['09/21','09/22','09/23','09/24','09/25','09/26','09/27'], samples: [.10,.11,.12,.16,.21,.17,.13] }
 };
+let rankingPeriod = '7';
 let metricPage = 0;
 let searchPage = 0;
 let selectedPoint = null;
@@ -89,7 +110,12 @@ function renderMetrics(page = metricPage, target = $('#metrics')) {
   const end = firstMetricOnPage(page + 1);
   target.innerHTML = metrics.slice(start, end).map(([name, , , , declines], i) => {
     const index = start + i;
-    return `<button class="metric" data-metric="${index}" aria-pressed="${index === activeMetric}"><span>${name}</span><strong>${metricText(index)}</strong><small class="${declines ? 'down' : ''}">${image(declines ? 'imgProperty1.svg' : 'imgProperty2.svg')}9.99%</small></button>`;
+    return `<div class="metric-card">
+      <button type="button" class="metric-name" data-metric-info="${index}" aria-label="解读${name}" aria-haspopup="dialog" aria-controls="sheet">${name}</button>
+      <button type="button" class="metric" data-metric="${index}" aria-label="查看${name}趋势，${metricText(index)}" aria-pressed="${index === activeMetric}">
+        <strong>${metricText(index)}</strong><small class="${declines ? 'down' : ''}">${image(declines ? 'imgProperty1.svg' : 'imgProperty2.svg')}9.99%</small>
+      </button>
+    </div>`;
   }).join('');
   if (target.id !== 'metrics') return;
   $('#metric-pages').innerHTML = pager(pageForMetric(metrics.length - 1) + 1, page, 'metric');
@@ -97,7 +123,9 @@ function renderMetrics(page = metricPage, target = $('#metrics')) {
 
 function rankingItems() {
   const variant = rankingVariant();
-  if (variant === 'three') return rankedCards.slice(0, 3).map(item => ({ ...item, metric: '成交金额' }));
+  if (variant === 'three') return rankedCards.slice(0, 3).map((item, index) => ({
+    ...item, photo: `rank-list-${index + 1}.png`, name: rankedCards[0].name, value: '¥6,345.23', metric: '成交金额'
+  }));
   if (variant === 'two') return rankedCards.map(item => (
     item.metric === '近7日成交金额' ? { ...item, metric: '7日成交金额' } : item
   ));
@@ -106,18 +134,20 @@ function rankingItems() {
 
 function renderRanking() {
   const variant = rankingVariant();
-  $('#ranking-title').textContent = variant === 'three' ? '本店豆包热卖' : '本店豆包热卖品';
+  const { weight } = cycles[rankingPeriod];
   $('#products').innerHTML = rankingItems().map(({ photo, name, value, badge, metric }, i) => {
+    const amount = rankingPeriod === '7' ? value : (Number(value.replace(/[^\d.]/g, '')) * weight)
+      .toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' }).replace('￥', '¥');
     const [standardBadge, left, right] = badges[badge];
     const background = variant === 'two' ? `rank-compact-${badge + 1}.svg` : standardBadge;
     const leaves = i >= 3 ? '' : image(left,'rank-left') + image(right,'rank-right');
     const rank = `<span class="rank-badge">${image(background)}${leaves}<span>TOP</span><b>${i + 1}</b></span>`;
     if (variant === 'three') {
-      return `<button class="product" data-product="${i}">${rank}<span class="product-photo">${image(photo)}</span><span class="ranking-row-name">${name}</span><span class="ranking-row-sales">${metric}<strong>${value}</strong></span></button>`;
+      return `<button class="product" data-product="${i}">${rank}<span class="product-photo">${image(photo)}</span><span class="ranking-row-name">${name}</span><span class="ranking-row-sales">${metric}<strong>${amount}</strong></span></button>`;
     }
     const picture = `<span class="product-photo">${image(photo)}${variant === 'two' ? '' : rank}</span>`;
-    const cardMetric = variant === 'two' ? '7日成交金额' : metric;
-    const copy = `<span class="ranking-card-copy"><span>${cardMetric}</span><strong>${value}</strong></span>`;
+    const cardMetric = variant === 'two' ? (rankingPeriod === '7' ? '7日成交金额' : '成交金额') : metric;
+    const copy = `<span class="ranking-card-copy"><span>${cardMetric}</span><strong>${amount}</strong></span>`;
     return `<button class="product" data-product="${i}">${picture}${copy}${variant === 'two' ? rank : ''}</button>`;
   }).join('');
 }
@@ -132,20 +162,44 @@ function renderOpportunityThumbnail(photo, leftImage) {
   return `<div class="potential-thumbs${leftImage ? ' potential-thumbs-inline' : ''}" aria-hidden="true">${face}</div>`;
 }
 
+function renderSearchListCard({ name, photo, volume, sales, change, index }, publishLabel, detail = false) {
+  const title = detail
+    ? `<h3 class="hot-title"><span>${name}</span></h3>`
+    : `<button type="button" class="hot-title" data-search="${index}"><span>${name}</span></button>`;
+  const publishAttribute = detail ? 'data-opportunity-publish' : 'data-publish';
+  return `<article class="search-list-card">
+    <div class="search-list-main">
+      <div class="search-list-photo">${image(photo)}<span>热卖商品</span></div>
+      <div class="search-list-copy">${title}<p>${volume}次搜索</p></div>
+      <div class="potential-action"><button type="button" ${publishAttribute}="${index}" aria-label="${publishLabel}：${name}">${publishLabel}</button></div>
+    </div>
+    <dl class="search-list-stats">
+      <div><dt>成交金额</dt><dd>${sales}</dd></div>
+      ${image('search-list-divider.svg')}
+      <div><dt>成交增速</dt><dd class="search-list-growth">${image('search-list-rise.svg')}${change}</dd></div>
+    </dl>
+  </article>`;
+}
+
 function renderSearch(page = searchPage, target = $('#hot-search')) {
   const matching = searches.map((item, index) => ({ ...item, index }));
   const start = page * searchesPerPage;
   const variant = searchVariant();
+  const listed = variant === 'four';
   const featured = variant === 'two';
   const leftImage = variant === 'left-image';
   const titleIcon = leftImage ? 'opportunity-inline-topic.svg' : featured ? 'search-potential-topic.svg?v=2647' : 'search-topic-icon.svg';
   const riseIcon = leftImage ? 'opportunity-inline-rise.svg' : featured ? 'search-potential-rise.svg' : 'potential-rise.svg';
   const publishLabel = searchPublishLabel();
   if (target.id === 'hot-search') {
-    $('#search-title').textContent = featured || leftImage ? '卖什么？发现豆包新商机' : variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
-    $('#search-more-chevron').src = 'figma-assets/' + (leftImage ? 'opportunity-inline-chevron.svg' : featured ? 'search-potential-chevron.svg' : 'imgFrame2147239409.svg');
+    $('#search-title').textContent = listed || featured || leftImage ? '卖什么？发现豆包新商机' : variant === 'three' ? '发豆包热搜商品' : '发布豆包潜力品';
+    $('#search-more-chevron').src = 'figma-assets/' + (listed ? 'search-list-chevron.svg' : leftImage ? 'opportunity-inline-chevron.svg' : featured ? 'search-potential-chevron.svg' : 'imgFrame2147239409.svg');
   }
   target.innerHTML = matching.slice(start, start + searchesPerPage).map(({ name, photo, volume, sales, change, index: i }) => {
+    if (listed) return renderSearchListCard({
+      name, photo: ['search-list-fridge.png', 'search-list-ac.png'][i] ?? photo,
+      volume, sales, change: ['30.12%', '30.34%'][i] ?? change, index: i
+    }, publishLabel);
     const changeBadge = `<span class="potential-change">${image(riseIcon)}${change}</span>`;
     const searchLabel = variant === 'three' && i < 2 ? '5万+次搜索' : volume + '次搜索';
     const thumbnails = leftImage ? ['opportunity-inline-fridge.png', 'opportunity-inline-ac.png'] : featured ? ['search-potential-fridge.png', 'search-potential-ac.png'] : [];
@@ -469,18 +523,24 @@ function renderPurchaseInsights() {
   $('.insight-topic-track').innerHTML = insightFilterTopics.map((topic, index) =>
     `<button type="button" data-insight-filter="${index}" aria-pressed="false"><span>${topic}</span><small>${insightFactors[topic].type}</small></button>`
   ).join('');
+}
+
+function renderInsightCards() {
+  const listed = $('#purchase-insights').dataset.variant === 'four';
+  const assetPrefix = listed ? 'insight-list' : 'insight-plan-one';
   $('#insight-track').innerHTML = insightTopics.map(topic => {
     const { type } = insightFactors[topic];
-    const quotes = insightVoiceQuotes(topic);
+    const quotes = insightVoiceQuotes(topic).slice(0, 3);
+    if (listed && topic === '开门方式') quotes[2] = '想买台高度 175 厘米以内的冰箱，最好是左开门的';
     return `
     <article class="insight-card">
       <header class="insight-card-heading">
         <h3>${topic}</h3><span>${type}</span>
-        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声"><span class="action-chevron" aria-hidden="true">${image('insight-plan-one-chevron.svg')}</span></button>
+        <button type="button" class="more" data-insight-topic="${topic}" aria-label="查看${topic}的更多原声"><span class="action-chevron" aria-hidden="true">${image(`${assetPrefix}-chevron.svg`)}</span></button>
       </header>
-      <div class="insight-divider" aria-hidden="true">${image('insight-plan-one-quote.svg')}${image('insight-plan-one-divider.svg')}</div>
+      <div class="insight-divider" aria-hidden="true">${image(`${assetPrefix}-quote.svg`)}${image(`${assetPrefix}-divider.svg`)}</div>
       <div class="insight-voices">
-        ${quotes.slice(0, 3).map(quote => `<p>“${quote}”</p>`).join('')}
+        ${quotes.map(quote => `<p>“${quote}”</p>`).join('')}
         <span class="insight-card-closequote" aria-hidden="true">${image('insight-plan-one-close.svg')}</span>
       </div>
     </article>`;
@@ -820,10 +880,16 @@ function renderOpportunityResults() {
     !category || category === '全部类目' || opportunityItems[index].category === category
   );
   const results = $('#opportunity-results');
-  const leftImage = searchVariant() === 'left-image';
-  results.dataset.variant = leftImage ? 'left-image' : '';
+  const variant = searchVariant();
+  const leftImage = variant === 'left-image';
+  const listed = variant === 'four';
+  results.dataset.variant = leftImage || listed ? variant : '';
   results.innerHTML = rows.map(index => {
     const { name, photo } = opportunityItems[index];
+    if (listed) return renderSearchListCard({
+      name, photo: ['search-list-fridge.png', 'search-list-ac.png'][index] ?? `opportunity-${photo}.png`,
+      volume, sales, change: ['30.12%', '30.34%'][index] ?? '7.1%', index
+    }, '去发品', true);
     const thumbnail = leftImage && index === 0 ? 'opportunity-detail-inline-fridge.png'
       : leftImage && index === 1 ? 'opportunity-inline-ac.png' : `opportunity-${photo}.png`;
     const thumbnails = renderOpportunityThumbnail(thumbnail, leftImage);
@@ -1015,26 +1081,32 @@ document.addEventListener('click', event => {
   if (page !== undefined && changeCarouselPage(group, Number(page))) {
     $('#' + group + '-pages').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   }
-  if (details === 'store-filter' || details === 'period-filter' || details === 'opportunity-period') {
+  if (details === 'store-filter' || details === 'period-filter' || details === 'opportunity-period' || details === 'ranking-period') {
     metricFilterTrigger = button;
     const filter = details === 'store-filter' ? 'store' : 'period';
     const select = document.getElementById(filter);
     const opportunity = details === 'opportunity-period';
-    const current = opportunity ? opportunityPeriod : select.value;
+    const ranking = details === 'ranking-period';
+    const current = ranking ? rankingPeriod : opportunity ? opportunityPeriod : select.value;
     const options = [...select.options].filter(option => !opportunity || !option.dataset.shortLabel);
     show(filter === 'store' ? '售卖类型筛选' : '时间筛选', options.map(option => `
       <button type="button" class="sheet-row" data-filter-value="${option.value}" aria-pressed="${option.value === current}">
         <span>${option.textContent}</span>${option.value === current ? image('store-filter-check.svg') : ''}
-      </button>`).join(''), opportunity ? 'opportunity-period' : filter);
+      </button>`).join(''), ranking || opportunity ? details : filter);
   }
   if (button.hasAttribute('data-filter-value')) {
     const filter = sheet.dataset.metricFilter;
     const opportunity = filter === 'opportunity-period';
-    const select = document.getElementById(opportunity ? 'period' : filter);
+    const ranking = filter === 'ranking-period';
+    const select = document.getElementById(ranking || opportunity ? 'period' : filter);
     const value = button.dataset.filterValue;
-    if (opportunity) {
+    const selected = [...select.options].find(option => option.value === value);
+    if (ranking) {
+      rankingPeriod = value;
+      $('#ranking-period-trigger .filter-value').textContent = selected.dataset.shortLabel ?? selected.textContent;
+      renderRanking();
+    } else if (opportunity) {
       opportunityPeriod = value;
-      const selected = [...select.options].find(option => option.value === value);
       $('#opportunity-period-value').textContent = selected.dataset.shortLabel ?? selected.textContent;
       renderOpportunityResults();
     } else {
@@ -1070,6 +1142,7 @@ document.addEventListener('click', event => {
     } else {
       insightCategory = nextCategory;
       $('#insight-category-value').textContent = insightCategory;
+      $('#insight-category-plan-four').textContent = insightCategory;
     }
     sheet.close();
     categoryPickerTrigger.focus({ preventScroll: true });
@@ -1109,6 +1182,10 @@ document.addEventListener('click', event => {
     show(name, `<p>${volume}次搜索 · 商品成交金额 ${sales}</p><button class="sheet-primary" data-publish="${search}">${searchPublishLabel()}</button>`);
   }
   if (publish !== undefined) movePublishPage(true, button);
+  if (button.hasAttribute('data-metric-info')) {
+    const index = Number(button.dataset.metricInfo);
+    show('指标解读', `<div class="metric-description"><p>${metrics[index][0]}：</p><p>${metricDescriptions[index]}</p></div>`, 'metric-description');
+  }
   if (metric !== undefined && button.closest('#metrics')) {
     trend.open = true;
     selectMetric(Number(metric));
@@ -1155,8 +1232,15 @@ previewButtons.forEach(button => button.addEventListener('click', () => {
   } catch {
     // Keep the selection active for the current visit.
   }
-  if (module.dataset.previewModule === 'search') renderSearch();
-  if (module.dataset.previewModule === 'insights' && module.dataset.variant === 'two') centerInsightTopic();
+  if (module.dataset.previewModule === 'ranking') renderRanking();
+  if (module.dataset.previewModule === 'search') {
+    renderSearch();
+    if (!opportunityPage.hidden) renderOpportunityResults();
+  }
+  if (module.dataset.previewModule === 'insights') {
+    renderInsightCards();
+    if (module.dataset.variant === 'two') centerInsightTopic();
+  }
   drawTrend();
 }));
 
@@ -1245,6 +1329,7 @@ renderRanking();
 renderSearch();
 
 renderPurchaseInsights();
+renderInsightCards();
 renderInsightTopic(0);
 
 renderInsightAccordion();
