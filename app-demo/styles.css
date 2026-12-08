@@ -355,7 +355,7 @@ canvas { position: relative; display: block; width: 100%; height: 100%; }
   .potential-copy { flex: 1; display: grid; gap: 6px; }
   .hot-title { font-size: 14px; line-height: 20px; }
   .hot-title img { flex: none; }
-  .potential-copy dl { gap: 4px; margin-top: 0; }
+  .potential-copy dl { gap: 6px; margin-top: 0; }
   .potential-copy dd { color: #111; }
   .potential-thumbs { flex: none; height: 60px; margin: 0; }
   .potential-thumbs::before { top: 10px; left: 2px; border: 0; transform: rotate(-6deg); }
