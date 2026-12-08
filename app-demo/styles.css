@@ -659,7 +659,6 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .operation-tips { min-width: 0; overflow: hidden; }
 .operation-tips h2 { color: #111; font-weight: 500; }
-.operation-tips .heading > .more { min-height: 20px; color: #898b8f; }
 .operation-tips-track {
   display: flex;
   gap: 12px;

@@ -1117,10 +1117,6 @@ document.addEventListener('click', event => {
     metricFilterTrigger.focus({ preventScroll: true });
   }
   if (details === 'metrics' || details === 'ranking') movePublishPage(true, button);
-  if (details === 'operation-tips') {
-    const tips = [...document.querySelectorAll('.operation-tip h3')];
-    show($('#operation-tips-title').textContent, tips.map(tip => `<p class="sheet-row">${tip.textContent}</p>`).join(''));
-  }
   if (details === 'opportunities') moveOpportunityPage(true, button);
   if (button.hasAttribute('data-opportunity-publish')) movePublishPage(true, button);
   if (button.hasAttribute('data-insight-filter')) renderInsightTopic(Number(button.dataset.insightFilter));
