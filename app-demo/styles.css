@@ -699,7 +699,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .opportunity-titlebar button { display: grid; place-items: center; height: 44px; padding: 0; }
 .opportunity-titlebar img { transform: rotate(180deg) scaleY(-1); }
 .opportunity-filters { display: flex; gap: 8px; padding: 8px 16px; }
-.opportunity-filters button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; background: #1111110a; color: #585858; font-size: 12px; line-height: 16px; }
+.opportunity-filters button:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; background: #1111110a; color: #585858; font-size: 12px; line-height: 16px; }
 .opportunity-filters img { flex: none; }
 .opportunity-empty { padding: 24px 12px; text-align: center; color: #7a7a7a; }
 .opportunity-results { display: grid; gap: 8px; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); }
