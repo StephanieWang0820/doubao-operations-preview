@@ -1155,7 +1155,6 @@ previewButtons.forEach(button => button.addEventListener('click', () => {
   } catch {
     // Keep the selection active for the current visit.
   }
-  if (module.dataset.previewModule === 'ranking') renderRanking();
   if (module.dataset.previewModule === 'search') renderSearch();
   if (module.dataset.previewModule === 'insights' && module.dataset.variant === 'two') centerInsightTopic();
   drawTrend();
