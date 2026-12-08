@@ -935,7 +935,7 @@ dialog[data-metric-filter="voices"] #sheet-body { flex: 1; min-height: 0; overfl
   .insight-illustration { flex-basis: 64px; height: 64px; }
   .insight-illustration img:first-child { width: 64px; height: 64px; left: 0; top: -4px; object-fit: cover; }
   .insight-illustration img:last-child { z-index: auto; }
-  .insight-intro-copy { flex: 1; min-height: 0; gap: 4px; padding: 0; }
+  .insight-intro-copy { flex: 1; min-height: 0; gap: 8px; padding: 0; }
   .insight-intro-copy h3 { font-family: inherit; font-weight: 500; }
   .insight-intro-copy p { font-size: 12px; line-height: 16px; }
   .insight-intro .action-chevron { transform: scaleY(-1); }
