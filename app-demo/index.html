@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=insight-copy-gap-8">
-  <script src="demo.js?v=operation-tips-heading" defer></script>
+  <link rel="stylesheet" href="styles.css?v=operation-tips-default-one">
+  <script src="demo.js?v=operation-tips-default-one" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -20,29 +20,24 @@
       <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">老商</button>
     </div>
   </div>
-  <div class="preview-group" role="group" aria-label="榜单" data-preview-scope="ranking">
-    <span class="preview-label" aria-hidden="true">榜单</span>
-    <div class="preview-switch">
-      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
-    </div>
-  </div>
   <div class="preview-group" role="group" aria-label="商机" data-preview-scope="search">
     <span class="preview-label" aria-hidden="true">商机</span>
     <div class="preview-switch">
       <button type="button" data-preview-plan="four" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案2</button>
-      <button type="button" data-preview-plan="left-image" aria-controls="app-preview" aria-pressed="false">方案3</button>
-      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案4</button>
     </div>
   </div>
   <div class="preview-group" role="group" aria-label="属性" data-preview-scope="insights">
     <span class="preview-label" aria-hidden="true">属性</span>
     <div class="preview-switch">
       <button type="button" data-preview-plan="four" aria-controls="app-preview" aria-pressed="true">方案1</button>
-      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="false">方案2</button>
-      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="false">方案3</button>
-      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">方案4</button>
+    </div>
+  </div>
+  <div class="preview-group" role="group" aria-label="经营技巧" data-preview-scope="operation-tips">
+    <span class="preview-label" aria-hidden="true">经营技巧</span>
+    <div class="preview-switch">
+      <button type="button" data-preview-plan="one" aria-controls="app-preview" aria-pressed="true">1张</button>
+      <button type="button" data-preview-plan="two" aria-controls="app-preview" aria-pressed="false">2张</button>
+      <button type="button" data-preview-plan="three" aria-controls="app-preview" aria-pressed="false">3张</button>
     </div>
   </div>
 </nav>
@@ -124,7 +119,7 @@
       </section>
       <section class="card purchase-insights" id="purchase-insights" data-preview-module="insights" data-variant="four" aria-labelledby="purchase-insights-title" data-node-id="2549:21129">
         <div class="insight-heading">
-          <h2 id="purchase-insights-title">用户购前关注信息</h2>
+          <h2 id="purchase-insights-title"><span class="insight-standard-label">用户购前关注信息</span><span class="insight-list-label">看原声完善商品信息</span></h2>
           <button class="insight-category" data-details="insight-category" aria-haspopup="dialog" aria-controls="sheet"><span id="insight-category-value">冰箱</span><img class="insight-drop-default" src="figma-assets/intent-drop.svg" alt=""><img class="insight-drop-plan-one" src="figma-assets/insight-plan-one-drop.svg" alt=""></button>
         </div>
         <div class="insight-intro insight-intro-plan-one" data-node-id="2597:74853">
@@ -141,13 +136,11 @@
         <div class="insight-intro insight-intro-plan-four">
           <div class="insight-illustration" aria-hidden="true">
             <img src="figma-assets/insight-list-fridge.png" alt="">
-            <img src="figma-assets/insight-list-ring.png" alt="">
           </div>
           <div class="insight-intro-copy">
-            <h3>用户买<span id="insight-category-plan-four">冰箱</span>前都在问什么</h3>
-            <p>看原声完善商品，精准匹配用户</p>
+            <h3>豆包用户买 <strong id="insight-category-plan-four">冰箱</strong> 前更关注什么</h3>
+            <button type="button" class="more" data-details="insight-category" aria-haspopup="dialog" aria-controls="sheet">切换其他品类<span class="action-chevron" aria-hidden="true"><img src="figma-assets/insight-list-chevron.svg" alt=""></span></button>
           </div>
-          <button type="button" class="more" data-details="insight-category" aria-haspopup="dialog" aria-controls="sheet">切换类目<span class="action-chevron" aria-hidden="true"><img src="figma-assets/insight-list-chevron.svg" alt=""></span></button>
         </div>
         <div class="insight-track" id="insight-track" aria-label="购前关注项"></div>
         <div class="insight-topics-panel" data-node-id="2533:81047">
@@ -163,7 +156,7 @@
           <div class="carousel-motion"><div id="insight-accordion" class="insight-accordion"></div></div>
           <div id="insight-pages" class="pager" aria-label="购前关注分页"></div>
         </div>
-        <button class="insight-edit" data-details="insight-edit">去完善商品信息</button>
+        <button class="insight-edit" data-details="insight-edit"><span class="insight-standard-label">去完善商品信息</span><span class="insight-list-label">完善商品信息</span></button>
       </section>
       <section class="campaign" id="campaign" data-preview-module="campaign" data-variant="one" aria-label="豆包混资活动">
         <div class="campaign-guide" data-node-id="2638:19781">
@@ -191,20 +184,26 @@
         <button class="campaign-rules campaign-original" aria-label="混资活动规则" data-details="campaign-rules">规则</button>
         <img class="campaign-coupon campaign-original" src="figma-assets/campaign-coupon.svg" alt="">
       </section>
-      <section class="card operation-tips" aria-labelledby="operation-tips-title" data-node-id="2638:19387">
+      <section class="card operation-tips" data-preview-module="operation-tips" data-variant="one" aria-labelledby="operation-tips-title" data-node-id="2638:19387">
         <div class="heading">
           <h2 id="operation-tips-title">豆包经营技巧</h2>
         </div>
         <div class="operation-tips-track" tabindex="0" role="region" aria-label="豆包经营教程">
           <article class="operation-tip">
             <img class="operation-tip-cover" src="figma-assets/tips-ai-shopping.png?v=2638" alt="手把手教你抓住 AI购物新机会">
-            <h3>AI购物下的经营新机会</h3>
-            <p class="operation-tip-meta"><img src="figma-assets/tips-popular.svg?v=2638" alt=""><span>18196人看过</span><span>4.9分</span></p>
+            <div class="operation-tip-copy">
+              <h3>AI购物下的经营新机会</h3>
+              <p class="operation-tip-meta"><img class="operation-tip-popular" src="figma-assets/tips-popular.svg?v=2638" alt=""><img class="operation-tip-row-popular" src="figma-assets/tips-row-popular.svg" alt=""><span>18196人看过</span><span>4.9分</span></p>
+            </div>
+            <button type="button" class="operation-tip-view" data-details="operation-tip" aria-label="查看AI购物下的经营新机会" aria-haspopup="dialog" aria-controls="sheet">去查看</button>
           </article>
           <article class="operation-tip">
             <img class="operation-tip-cover" src="figma-assets/tips-mixed-funding.png?v=2638" alt="报豆包混资活动 得平台补贴">
-            <h3>豆包混资活动得补贴</h3>
-            <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
+            <div class="operation-tip-copy">
+              <h3>豆包混资活动得补贴</h3>
+              <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
+            </div>
+            <button type="button" class="operation-tip-view" data-details="operation-tip" aria-label="查看豆包混资活动得补贴" aria-haspopup="dialog" aria-controls="sheet">去查看</button>
           </article>
           <article class="operation-tip">
             <img class="operation-tip-cover" src="figma-assets/tips-doubao-launch.png?v=smaller-store" alt="抢先布局豆包运营专区">

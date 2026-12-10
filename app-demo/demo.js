@@ -174,9 +174,9 @@ function renderSearchListCard({ name, photo, volume, sales, change, index }, pub
       <div class="potential-action"><button type="button" ${publishAttribute}="${index}" aria-label="${publishLabel}：${name}">${publishLabel}</button></div>
     </div>
     <dl class="search-list-stats">
-      <div><dt>成交金额</dt><dd>${sales}</dd></div>
+      <div><dt>成交金额</dt><dd class="search-list-amount">${sales}</dd></div>
       ${image('search-list-divider.svg')}
-      <div><dt>成交增速</dt><dd class="search-list-growth">${image('search-list-rise.svg')}${change}</dd></div>
+      <div><dt>成交增速</dt><dd class="search-list-growth">${image('imgProperty2.svg')}${change}</dd></div>
     </dl>
   </article>`;
 }
@@ -541,7 +541,7 @@ function renderInsightCards() {
       <div class="insight-divider" aria-hidden="true">${image(`${assetPrefix}-quote.svg`)}${image(`${assetPrefix}-divider.svg`)}</div>
       <div class="insight-voices">
         ${quotes.map(quote => `<p>“${quote}”</p>`).join('')}
-        <span class="insight-card-closequote" aria-hidden="true">${image('insight-plan-one-close.svg')}</span>
+        ${!listed || topic === '品牌' ? `<span class="insight-card-closequote" aria-hidden="true">${image(`${assetPrefix}-close.svg`)}</span>` : ''}
       </div>
     </article>`;
   }).join('');
@@ -1117,6 +1117,10 @@ document.addEventListener('click', event => {
     metricFilterTrigger.focus({ preventScroll: true });
   }
   if (details === 'metrics' || details === 'ranking') movePublishPage(true, button);
+  if (details === 'operation-tip') {
+    const tip = button.closest('.operation-tip');
+    show(tip.querySelector('h3').textContent, tip.querySelector('.operation-tip-cover').outerHTML);
+  }
   if (details === 'opportunities') moveOpportunityPage(true, button);
   if (button.hasAttribute('data-opportunity-publish')) movePublishPage(true, button);
   if (button.hasAttribute('data-insight-filter')) renderInsightTopic(Number(button.dataset.insightFilter));
@@ -1209,7 +1213,7 @@ function applyPreviewPlan(group, button) {
   return module;
 }
 
-const previewPlanKey = scope => 'doubao.app-demo.preview-plan.' + scope;
+const previewPlanKey = scope => 'doubao.app-demo.preview-plan.' + (scope === 'operation-tips' ? 'operation-tips.v2' : scope);
 for (const group of document.querySelectorAll('[data-preview-scope]')) {
   try {
     const saved = localStorage.getItem(previewPlanKey(group.dataset.previewScope));
@@ -1228,7 +1232,6 @@ previewButtons.forEach(button => button.addEventListener('click', () => {
   } catch {
     // Keep the selection active for the current visit.
   }
-  if (module.dataset.previewModule === 'ranking') renderRanking();
   if (module.dataset.previewModule === 'search') {
     renderSearch();
     if (!opportunityPage.hidden) renderOpportunityResults();
