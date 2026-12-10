@@ -171,7 +171,7 @@ main {
 h2 { font-size: 16px; line-height: 24px; font-weight: 500; }
 h3 { font-size: 14px; }
 .filters { display: flex; align-items: center; gap: 8px; }
-.filters label, :is(#store-filter-trigger, #period-filter-trigger, #ranking-period-trigger), .more { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; color: var(--quiet); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.filters label, :is(#store-filter-trigger, #period-filter-trigger, #ranking-period-trigger, #ranking-store-trigger), .more { display: inline-flex; align-items: center; gap: 2px; min-height: 24px; color: var(--quiet); font-size: 12px; line-height: 16px; white-space: nowrap; }
 .filters label { position: relative; }
 .filters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .filters label:has(select:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -179,7 +179,7 @@ select { min-height: 24px; }
 .more { padding: 0; }
 .heading > .more { flex: 0 0 auto; min-height: 16px; margin-left: auto; align-self: center; }
 .action-chevron { display: grid; place-items: center; flex: 0 0 14px; width: 14px; height: 14px; }
-.filters label .action-chevron img, :is(#store-filter-trigger, #period-filter-trigger, #ranking-period-trigger) .action-chevron img { transform: scaleY(-1); }
+.filters label .action-chevron img, :is(#store-filter-trigger, #period-filter-trigger, #ranking-period-trigger, #ranking-store-trigger) .action-chevron img { transform: scaleY(-1); }
 .more .action-chevron img { transform: rotate(90deg); }
 .heading .more .action-chevron { transform: scaleY(-1); }
 .carousel-motion { --carousel-page-gap: 24px; position: relative; overflow: hidden; margin: 12px -12px 0; padding-inline: 12px; touch-action: pan-y pinch-zoom; user-select: none; }
@@ -635,8 +635,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .campaign[data-variant="two"] .campaign-guide { display: none; }
 .campaign-guide { display: grid; gap: 12px; min-width: 0; }
 .campaign-guide h2 { font-size: 16px; font-weight: 500; line-height: 24px; }
-.campaign-guide-cover { width: 100%; height: auto; border-radius: 8px; }
-.campaign-guide .more { display: inline-flex; align-items: center; gap: 2px; color: #7a7a7a; }
 .campaign-guide-row { display: flex; align-items: center; gap: 12px; }
 .campaign-guide-picture { flex: none; border-radius: 8px; }
 .campaign-guide-copy { display: grid; flex: 1; min-width: 0; gap: 7px; }
@@ -656,6 +654,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .ranking-row-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #161823; }
 .ranking-row-sales { display: inline-flex; flex: none; align-items: center; gap: 4px; margin-inline-start: 3px; color: #888; white-space: nowrap; }
 .ranking-row-sales strong { color: #111; font: 12px/16px DouyinNumber, sans-serif; }
+.ranking-row-amount { display: inline-flex; align-items: baseline; color: #111; font-weight: 500; }
 
 .operation-tips { min-width: 0; overflow: hidden; }
 .operation-tips h2 { color: #111; font-weight: 500; }
@@ -675,8 +674,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .operation-tip-cover { width: 100%; height: 88px; object-fit: cover; border-radius: 8px; background: #f7f7f7; }
 .operation-tip h3 { margin-top: 8px; color: #252931; font-size: 14px; font-weight: 500; line-height: 20px; }
 .operation-tip-meta { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: #898b8f; font-size: 12px; line-height: 16px; white-space: nowrap; }
-.operation-tip-meta span + span::before { content: ""; display: inline-block; width: 1px; height: 10px; margin-inline-end: 4px; vertical-align: middle; border-radius: 2px; background: #dcdee1; }
-.operation-tip-view, .operation-tip-row-popular { display: none; }
+.operation-tip-view { display: none; }
 .operation-tips:is([data-variant="one"], [data-variant="two"]) {
   .operation-tips-track { flex-direction: column; margin-inline: 0; padding-inline: 0; overflow: visible; }
   .operation-tip:not(:nth-child(n+3)) { display: flex; flex: none; align-items: center; gap: 12px; }
@@ -685,8 +683,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .operation-tip-copy { flex: 1; min-width: 0; }
   .operation-tip h3 { margin-top: 0; }
   .operation-tip-meta { margin-top: 8px; flex-wrap: wrap; row-gap: 0; }
-  .operation-tip-popular { display: none; }
-  .operation-tip-row-popular { display: block; }
   .operation-tip-view { display: block; flex: none; height: 32px; padding: 6px 12px; border: .5px solid #b2ccff; border-radius: 8px; background: #fff; color: #05f; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
 }
 #sheet-body > .operation-tip-cover { height: auto; }
@@ -751,7 +747,7 @@ body:has(dialog[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .potential-thumb-face:has(img + img) { --thumb-tint: #11111105; }
-:is(#store-filter-trigger, #period-filter-trigger, #ranking-period-trigger) { padding: 0; }
+:is(#store-filter-trigger, #period-filter-trigger, #ranking-period-trigger, #ranking-store-trigger) { padding: 0; }
 dialog[data-metric-filter]:not([data-metric-filter=""]) {
   height: var(--metric-filter-height, 296px);
   padding: 0 0 max(34px, env(safe-area-inset-bottom));
@@ -874,8 +870,7 @@ dialog[data-metric-filter="category"] #sheet-body { flex: 1; min-height: 0; over
 .category-options p { padding: 12px; color: #86898c; }
 
 .campaign-enroll-options { padding: 12px 12px 4px; font-size: 14px; line-height: 20px; }
-.campaign-enroll-options strong { font-weight: 400; }
-.campaign-enroll-options ol { margin: 8px 0 16px; padding-inline-start: 21px; color: #7a7a7a; }
+.campaign-enroll-copy { margin-bottom: 32px; color: #7a7a7a; }
 .campaign-enroll-buttons { display: grid; gap: 8px; }
 .campaign-enroll-buttons button { min-height: 44px; padding: 6px 12px; border-radius: 8px; background: #05f; color: #fff; font-weight: 500; }
 .campaign-enroll-buttons button + button { border: .5px solid #dfe2e6; background: #fff; color: #111; font-weight: 400; }

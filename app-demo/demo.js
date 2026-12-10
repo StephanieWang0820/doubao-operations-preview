@@ -51,6 +51,7 @@ const rankedCards = [
   {"photo": "../assets/ranking-haier-tv.png", "name": "【自营】海尔小红花电视50H5D 50吋大内存高清游戏家用护眼客厅电视", "value": "¥5,900.25", "badge": 2, "metric": "券引导支付金额"}
 ];
 const rankingVariant = () => $('[data-preview-module="ranking"]').dataset.variant ?? 'one';
+const rankingListSales = [63452300, 6452300, 1345.23];
 const badges = [
   ['imgRectangle2131357363.svg', 'imgUnion.svg', 'imgUnion1.svg'],
   ['imgRectangle2131357364.svg', 'imgUnion2.svg', 'imgUnion3.svg'],
@@ -75,6 +76,7 @@ const cycles = {
   'mid-autumn': { weight: 2.1, axis: ['09/21','09/22','09/23','09/24','09/25','09/26','09/27'], samples: [.10,.11,.12,.16,.21,.17,.13] }
 };
 let rankingPeriod = '7';
+let rankingStore = 'all';
 let metricPage = 0;
 let searchPage = 0;
 let selectedPoint = null;
@@ -124,7 +126,7 @@ function renderMetrics(page = metricPage, target = $('#metrics')) {
 function rankingItems() {
   const variant = rankingVariant();
   if (variant === 'three') return rankedCards.slice(0, 3).map((item, index) => ({
-    ...item, photo: `rank-list-${index + 1}.png`, name: rankedCards[0].name, value: '¥6,345.23', metric: '成交金额'
+    ...item, photo: `rank-list-${index + 1}.png`, name: rankedCards[0].name, metric: '成交金额'
   }));
   if (variant === 'two') return rankedCards.map(item => (
     item.metric === '近7日成交金额' ? { ...item, metric: '7日成交金额' } : item
@@ -134,17 +136,22 @@ function rankingItems() {
 
 function renderRanking() {
   const variant = rankingVariant();
-  const { weight } = cycles[rankingPeriod];
+  const weight = cycles[rankingPeriod].weight * multipliers[rankingStore];
   $('#products').innerHTML = rankingItems().map(({ photo, name, value, badge, metric }, i) => {
-    const amount = rankingPeriod === '7' ? value : (Number(value.replace(/[^\d.]/g, '')) * weight)
-      .toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' }).replace('￥', '¥');
     const [standardBadge, left, right] = badges[badge];
     const background = variant === 'two' ? `rank-compact-${badge + 1}.svg` : standardBadge;
     const leaves = i >= 3 ? '' : image(left,'rank-left') + image(right,'rank-right');
     const rank = `<span class="rank-badge">${image(background)}${leaves}<span>TOP</span><b>${i + 1}</b></span>`;
     if (variant === 'three') {
-      return `<button class="product" data-product="${i}">${rank}<span class="product-photo">${image(photo)}</span><span class="ranking-row-name">${name}</span><span class="ranking-row-sales">${metric}<strong>${amount}</strong></span></button>`;
+      const sales = rankingListSales[i] * weight;
+      const inTenThousands = sales >= 10000;
+      const amount = (inTenThousands ? sales / 10000 : sales).toLocaleString('zh-CN', {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      });
+      return `<button class="product" data-product="${i}">${rank}<span class="product-photo">${image(photo)}</span><span class="ranking-row-name">${name}</span><span class="ranking-row-sales">${metric}<span class="ranking-row-amount"><strong>¥${amount}</strong>${inTenThousands ? '万' : ''}</span></span></button>`;
     }
+    const amount = weight === 1 ? value : (Number(value.replace(/[^\d.]/g, '')) * weight)
+      .toLocaleString('zh-CN', { style: 'currency', currency: 'CNY' }).replace('￥', '¥');
     const picture = `<span class="product-photo">${image(photo)}${variant === 'two' ? '' : rank}</span>`;
     const cardMetric = variant === 'two' ? (rankingPeriod === '7' ? '7日成交金额' : '成交金额') : metric;
     const copy = `<span class="ranking-card-copy"><span>${cardMetric}</span><strong>${amount}</strong></span>`;
@@ -1081,13 +1088,13 @@ document.addEventListener('click', event => {
   if (page !== undefined && changeCarouselPage(group, Number(page))) {
     $('#' + group + '-pages').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   }
-  if (details === 'store-filter' || details === 'period-filter' || details === 'opportunity-period' || details === 'ranking-period') {
+  if (details === 'store-filter' || details === 'period-filter' || details === 'opportunity-period' || details === 'ranking-period' || details === 'ranking-store') {
     metricFilterTrigger = button;
-    const filter = details === 'store-filter' ? 'store' : 'period';
+    const filter = details === 'ranking-store' || details === 'store-filter' ? 'store' : 'period';
     const select = document.getElementById(filter);
     const opportunity = details === 'opportunity-period';
-    const ranking = details === 'ranking-period';
-    const current = ranking ? rankingPeriod : opportunity ? opportunityPeriod : select.value;
+    const ranking = details === 'ranking-period' || details === 'ranking-store';
+    const current = ranking ? (filter === 'store' ? rankingStore : rankingPeriod) : opportunity ? opportunityPeriod : select.value;
     const options = [...select.options].filter(option => !opportunity || !option.dataset.shortLabel);
     show(filter === 'store' ? '售卖类型筛选' : '时间筛选', options.map(option => `
       <button type="button" class="sheet-row" data-filter-value="${option.value}" aria-pressed="${option.value === current}">
@@ -1097,13 +1104,14 @@ document.addEventListener('click', event => {
   if (button.hasAttribute('data-filter-value')) {
     const filter = sheet.dataset.metricFilter;
     const opportunity = filter === 'opportunity-period';
-    const ranking = filter === 'ranking-period';
-    const select = document.getElementById(ranking || opportunity ? 'period' : filter);
+    const ranking = filter === 'ranking-period' || filter === 'ranking-store';
+    const select = document.getElementById(ranking || opportunity ? filter.split('-')[1] : filter);
     const value = button.dataset.filterValue;
     const selected = [...select.options].find(option => option.value === value);
     if (ranking) {
-      rankingPeriod = value;
-      $('#ranking-period-trigger .filter-value').textContent = selected.dataset.shortLabel ?? selected.textContent;
+      if (filter === 'ranking-store') rankingStore = value;
+      else rankingPeriod = value;
+      $(`#${filter}-trigger .filter-value`).textContent = selected.dataset.shortLabel ?? selected.textContent;
       renderRanking();
     } else if (opportunity) {
       opportunityPeriod = value;
@@ -1152,26 +1160,23 @@ document.addEventListener('click', event => {
     insightAccordionPages[insightPage][Number(button.dataset.insightAccordionTopic)];
   if (button.hasAttribute('data-insight-topic')) showInsightVoices(insightTopic);
   else if (insightTopic) show(insightTopic + ' · 用户原声', (insightFactors[insightTopic] ?? extraAccordionFactors[insightTopic]).quotes.map(quote => `<p class="sheet-row">“${quote}”</p>`).join(''));
-  if (details === 'campaign-guide') show('豆包混资活动攻略', '<img class="campaign-guide-cover" src="figma-assets/tips-mixed-funding.png?v=2638" alt="报豆包混资活动 得平台补贴"><button class="sheet-primary" data-details="campaign-rules">查看活动规则</button>');
   if (details === 'campaign-rules') show('豆包混资活动规则', '<p>商家出资 1%–5%，平台出资 1%–10%。活动具体规则以电脑端抖店活动页面为准。</p><button class="sheet-primary" data-details="campaign-enroll">查看电脑端报名指引</button>');
   if (details === 'campaign-enroll-options') show('去电脑端报名', `
     <div class="campaign-enroll-options">
-      <p><strong>APP暂不支持，可选择以下方式前往</strong></p>
-      <ol>
-        <li>电脑已登录抖店：发送报名入口到电脑，在消息中打开报名页</li>
-        <li>电脑未登录抖店：扫码登录后，直接前往报名页</li>
-      </ol>
+      <div class="campaign-enroll-copy">
+        <p>APP 报名功能建设中，可前往电脑报名。</p>
+        <p>电脑登录抖店后，点击下方按钮即可收到消息，一键打开处理。</p>
+      </div>
       <div class="campaign-enroll-buttons">
-        <button type="button" data-details="campaign-enroll-send">发送报名入口到电脑</button>
-        <button type="button" data-details="campaign-enroll-scan">扫码登录并前往</button>
+        <button type="button" data-details="campaign-enroll-send">发送报名入口至电脑</button>
+        <button type="button" data-details="campaign-enroll-cancel">取消</button>
       </div>
       <p class="campaign-enroll-feedback" role="status" hidden></p>
     </div>`, 'campaign-enroll');
-  if (details === 'campaign-enroll-send' || details === 'campaign-enroll-scan') {
+  if (details === 'campaign-enroll-cancel') sheet.close();
+  if (details === 'campaign-enroll-send') {
     const feedback = $('.campaign-enroll-feedback');
-    feedback.textContent = details === 'campaign-enroll-send'
-      ? '预览版无法发送消息。请在电脑端抖店打开「豆包运营专区」报名。'
-      : '请在电脑端打开抖店登录页，用手机扫描登录二维码。';
+    feedback.textContent = '预览版无法发送消息。请在电脑端抖店打开「豆包运营专区」报名。';
     feedback.hidden = false;
     feedback.scrollIntoView({ block: 'nearest' });
   }

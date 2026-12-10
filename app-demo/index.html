@@ -7,8 +7,8 @@
   <link rel="manifest" href="manifest.webmanifest?v=status-bar-color">
   <meta name="theme-color" content="#dae9ff">
   <title>豆包运营专区 · APP Demo</title>
-  <link rel="stylesheet" href="styles.css?v=operation-tips-default-one">
-  <script src="demo.js?v=operation-tips-default-one" defer></script>
+  <link rel="stylesheet" href="styles.css?v=ranking-and-enrollment">
+  <script src="demo.js?v=ranking-and-enrollment" defer></script>
 </head>
 <body>
 <nav class="preview-toolbar" aria-label="预览方案">
@@ -105,6 +105,8 @@
       <section class="card" data-preview-module="ranking" data-variant="three" aria-labelledby="ranking-title">
         <div class="heading"><h2 id="ranking-title">本店豆包热卖品</h2>
           <div class="filters">
+            <button type="button" id="ranking-store-trigger" data-details="ranking-store" aria-haspopup="dialog" aria-controls="sheet"><span class="sr-only">榜单店铺范围</span><span class="filter-value">全店</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span></button>
+            <img src="figma-assets/img.svg" alt="">
             <button type="button" id="ranking-period-trigger" data-details="ranking-period" aria-haspopup="dialog" aria-controls="sheet"><span class="sr-only">榜单统计周期</span><span class="filter-value">近7天</span><span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239408.svg" alt=""></span></button>
             <img src="figma-assets/img.svg" alt="">
             <button class="more" data-details="ranking">更多<span class="action-chevron" aria-hidden="true"><img src="figma-assets/imgFrame2147239409.svg" alt=""></span></button>
@@ -162,7 +164,6 @@
         <div class="campaign-guide" data-node-id="2638:19781">
           <div class="heading">
             <h2>给豆包设置专属优惠</h2>
-            <button class="more" type="button" data-details="campaign-guide">攻略<span class="action-chevron"><img src="figma-assets/campaign-guide-chevron.svg" alt=""></span></button>
           </div>
           <div class="campaign-guide-row">
             <img class="campaign-guide-picture" src="figma-assets/campaign-guide-tile.png?v=192" alt="" width="64" height="64">
@@ -193,7 +194,7 @@
             <img class="operation-tip-cover" src="figma-assets/tips-ai-shopping.png?v=2638" alt="手把手教你抓住 AI购物新机会">
             <div class="operation-tip-copy">
               <h3>AI购物下的经营新机会</h3>
-              <p class="operation-tip-meta"><img class="operation-tip-popular" src="figma-assets/tips-popular.svg?v=2638" alt=""><img class="operation-tip-row-popular" src="figma-assets/tips-row-popular.svg" alt=""><span>18196人看过</span><span>4.9分</span></p>
+              <p class="operation-tip-meta"><span>18196人看过</span></p>
             </div>
             <button type="button" class="operation-tip-view" data-details="operation-tip" aria-label="查看AI购物下的经营新机会" aria-haspopup="dialog" aria-controls="sheet">去查看</button>
           </article>
@@ -201,14 +202,14 @@
             <img class="operation-tip-cover" src="figma-assets/tips-mixed-funding.png?v=2638" alt="报豆包混资活动 得平台补贴">
             <div class="operation-tip-copy">
               <h3>豆包混资活动得补贴</h3>
-              <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
+              <p class="operation-tip-meta"><span>9976人看过</span></p>
             </div>
             <button type="button" class="operation-tip-view" data-details="operation-tip" aria-label="查看豆包混资活动得补贴" aria-haspopup="dialog" aria-controls="sheet">去查看</button>
           </article>
           <article class="operation-tip">
             <img class="operation-tip-cover" src="figma-assets/tips-doubao-launch.png?v=smaller-store" alt="抢先布局豆包运营专区">
             <h3>抢先布局豆包运营专区</h3>
-            <p class="operation-tip-meta"><span>9976人看过</span><span>4.9分</span></p>
+            <p class="operation-tip-meta"><span>9976人看过</span></p>
           </article>
         </div>
       </section>
